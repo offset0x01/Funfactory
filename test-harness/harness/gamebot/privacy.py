@@ -12,7 +12,8 @@ import re
 
 OK_EMAIL = re.compile(r"(noreply@anthropic\.com|@users\.noreply\.github\.com|@example\.(com|org)|\.invalid|@2x\.|@3x\.)$", re.I)
 PATTERNS = [
-    ("email address", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
+    # only start at the beginning of a run of letters, or a long word list or embedded picture takes minutes
+    ("email address", re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
     ("home-folder path", re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\)[A-Za-z0-9._-]+")),
     ("key or token", re.compile(r"sk-[A-Za-z0-9]{20,}|sk-(?:or|ant|proj)-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{12,}|BEGIN [A-Z ]*PRIVATE KEY|Bearer [A-Za-z0-9._-]{20,}")),
     ("phone number", re.compile(r"(?<![\w-])(?:\(\d{3}\) ?|\d{3}[-.])\d{3}[-.]\d{4}(?![\w-])")),

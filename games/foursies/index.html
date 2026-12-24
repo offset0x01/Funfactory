@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10162f">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foursies">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Foursies</title>
+</head>
+<body>
+<style>
+/* Layout: a full-screen WebGL backdrop. The board, menus and buttons are plain HTML on top, so words stay sharp. */
+:root { --space:#10162f; --panel:#1b2448; --edge:#4a5a9c; --ink:#f7f3e8; --muted:#b9c2e4; --hot:#ffb347; --good:#8ff0b0;
+  --paper:#f7f0dd; --paperink:#1c2342; --g0:#ffd75e; --g1:#86e2a2; --g2:#86c8ff; --g3:#cfa4ff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+/* The page is pinned so it can never scroll, even when a host adds padding around it. */
+html { box-sizing: border-box; overflow: hidden; height: 100%; background: var(--space); }
+body { position: fixed; inset: 0; margin: 0; overflow: hidden; color: var(--ink);
+  font: 16px/1.4 "Trebuchet MS", system-ui, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+button, .btn { font: inherit; font-weight: 700; color: var(--ink); background: var(--panel); border: 2px solid var(--edge);
+  border-radius: 12px; padding: 10px 16px; min-height: 44px; cursor: pointer; text-decoration: none; }
+button.primary { background: var(--hot); border-color: var(--hot); color: #2a1600; }
+button:focus-visible, .btn:focus-visible, .field:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+
+/* The play area: top bar, board, buttons. On a phone held sideways the buttons move beside the board. */
+#play { position: absolute; inset: 0; margin: 0 auto; max-width: 720px; display: grid; gap: 10px;
+  grid-template: "hud" auto "board" minmax(0, 1fr) "tools" auto / 1fr;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#hud { grid-area: hud; display: flex; gap: 12px; align-items: center; font-weight: 700; min-width: 0; }
+#hudName { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lives { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); white-space: nowrap; }
+#lives i { width: 14px; height: 14px; border-radius: 50%; background: var(--hot); transition: transform .3s, background .3s; }
+#lives i.gone { background: transparent; border: 2px solid var(--edge); transform: scale(.7); }
+#board { grid-area: board; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 8px;
+  max-height: 600px; align-self: center; height: 100%; width: 100%; }
+.tile { min-width: 0; min-height: 0; padding: 2px; border: 0; border-radius: 12px; background: var(--paper); color: var(--paperink);
+  font-weight: 800; line-height: 1.1; text-align: center; box-shadow: 0 4px 0 #b9ad8c; overflow: hidden; }
+.tile.on { background: #46538f; color: #fff; box-shadow: none; transform: translateY(4px); }
+.tile.cursor { outline: 4px solid var(--hot); outline-offset: 1px; }
+.group { grid-column: 1 / -1; border-radius: 12px; color: #14182e; text-align: center; padding: 4px 10px; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
+.group.pop { animation: pop .45s; }
+.group b { text-transform: uppercase; }
+.group small { font-size: 14px; }
+.group .pips { letter-spacing: 2px; }
+.c0 { background: var(--g0); } .c1 { background: var(--g1); } .c2 { background: var(--g2); } .c3 { background: var(--g3); }
+#tools { grid-area: tools; display: flex; gap: 10px; justify-content: center; }
+#tools button { flex: 1; max-width: 170px; padding: 10px 6px; }
+#toast { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); background: #fff; color: #14182e; font-weight: 700;
+  padding: 10px 18px; border-radius: 12px; pointer-events: none; text-align: center; max-width: 88%; }
+@keyframes shake { 20%, 60% { transform: translate(-6px, 4px); } 40%, 80% { transform: translate(6px, 4px); } }
+@keyframes pop { 0% { transform: scale(.85); opacity: .3; } 60% { transform: scale(1.03); } }
+.shake .tile.on { animation: shake .4s; }
+@media (orientation: landscape) and (max-height: 540px) {
+  #play { max-width: 940px; grid-template: "board hud" auto "board tools" minmax(0, 1fr) / minmax(0, 1fr) 190px; }
+  #hud { flex-wrap: wrap; } #hudName { flex: 1 1 100px; }
+  #tools { flex-direction: column; justify-content: flex-end; } #tools button { flex: 0 0 auto; max-width: none; }
+  .group small { font-size: 13px; }
+}
+@media (max-width: 360px) { #board { gap: 6px; } #hud { gap: 8px; } #lives { font-size: 12px; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .shake .tile.on, .group.pop { animation: none; } }
+#endBoard { display: grid; gap: 8px; margin: 12px 0; } #endBoard .group { padding: 10px; } /* the finished puzzle is the star of the results screen */
+
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(12,16,38,.72); overflow: auto; }
+.card { width: min(34rem, 100%); max-height: 100%; overflow: auto; background: var(--panel); border: 2px solid var(--edge); border-radius: 18px; padding: 18px 20px; text-align: center; }
+.card h1 { margin: 0 0 6px; font-size: clamp(28px, 7vw, 42px); line-height: 1.15; }
+.card p { margin: 6px 0; color: var(--muted); }
+.card p.good { color: var(--good); font-weight: 700; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.note { font-size: 14px; color: var(--muted); }
+#picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
+#picker button { padding: 0; } #picker button.done { background: var(--g1); border-color: var(--g1); color: #14182e; }
+#history { display: inline-grid; grid-template-columns: repeat(4, 20px); gap: 4px; margin: 8px 0; }
+#history i { width: 20px; height: 20px; border-radius: 5px; }
+table { margin: 10px auto 0; border-collapse: collapse; }
+td { padding: 2px 10px; text-align: left; }
+tr.new td { color: var(--good); font-weight: 700; }
+/* 16px or bigger, or iOS zooms the page when the field is tapped */
+#initials { font: 700 24px monospace; width: 5.5ch; text-align: center; text-transform: uppercase; padding: 6px; border-radius: 10px; border: 2px solid var(--edge); background: #fff; color: #111; user-select: text; -webkit-user-select: text; }
+</style>
+
+<canvas id="view"></canvas>
+
+<main id="play" hidden>
+  <div id="hud">
+    <span id="hudName"></span>
+    <span id="lives" role="img"></span>
+    <button id="btnPause" aria-label="Pause" tabindex="-1">II</button>
+  </div>
+  <div id="board"></div>
+  <div id="tools">
+    <button id="btnShuffle" tabindex="-1">Shuffle</button>
+    <button id="btnClear" tabindex="-1">Clear</button>
+    <button id="btnGuess" class="primary" tabindex="-1">Guess</button>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</main>
+
+<section class="screen" id="scrTitle">
+  <div class="card">
+    <h1 id="titleName">Foursies</h1>
+    <p id="titleSub">16 words. 4 secret groups of 4. Can you sort them?</p>
+    <p class="note">Tap four words that belong together, then tap Guess. Some words look like they fit in two groups! Four mistakes and it's over.</p>
+    <p class="note" id="keysNote">Keys: arrows move, Space picks, Enter guesses, S shuffles, C clears, P pauses.</p>
+    <p id="titleTop"></p>
+    <p id="titleBot" class="good"></p>
+    <div class="row">
+      <button class="primary" id="btnPlay">Play</button>
+      <button id="btnScores">High scores</button>
+      <button id="btnFull">Full screen</button>
+      <button id="allGames" hidden>All games</button>
+    </div>
+    <p class="note" id="fullNote" hidden></p>
+    <div id="picker" aria-label="Pick a puzzle"></div>
+    <p id="titleBuild" class="note"></p>
+  </div>
+</section>
+
+<section class="screen" id="scrPause" hidden>
+  <div class="card">
+    <h1>Paused</h1>
+    <div class="row"><button class="primary" id="btnResume">Keep playing</button><button id="btnQuit">Quit to title</button></div>
+  </div>
+</section>
+
+<section class="screen" id="scrEnd" hidden>
+  <div class="card">
+    <h1 id="endTitle"></h1>
+    <div id="endBoard"></div>
+    <div id="history" aria-hidden="true"></div>
+    <p id="endScore"></p>
+    <p id="endBot" class="good"></p>
+    <div id="endForm" hidden>
+      <p>You made the high score table! Enter your initials:</p>
+      <div class="row"><input id="initials" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your initials"><button class="primary" id="btnSave">Save</button></div>
+    </div>
+    <div id="endTable"></div>
+    <div class="row"><button class="primary" id="btnAgain">Next puzzle</button><button id="btnMenu">Title</button></div>
+  </div>
+</section>
+
+<section class="screen" id="scrScores" hidden>
+  <div class="card">
+    <h1>High scores</h1>
+    <div id="scoresTable"></div>
+    <div class="row"><button class="primary" id="btnBack">Back</button></div>
+  </div>
+</section>
+
+<!-- The build number, written by stamp_build.py right before publishing. -->
+<!-- BUILD-START -->
+<script>window.GAME_BUILD = "2026.12.24-1632";</script>
+<!-- BUILD-END -->
+<!-- The test harness writes the bots' scores between these two markers. Keep them before the main script. -->
+<!-- BOT-SCORES-START -->
+<script>window.BOT_SCORES = {"game":"Foursies","bots":{"evolutionary":{"label":"Evolution Bot","start":0,"mid":0,"best":866,"won":true,"passes":[0,0,866]}},"updated":"2026-12-24T21:02:15Z","champion":{"bot":"evolutionary","label":"Evolution Bot","score":866,"won":true}};</script>
+<!-- BOT-SCORES-END -->
+
+<script>
+'use strict';
+// =====================================================================================
+// FOURSIES. Sort 16 words into 4 hidden groups of 4.
+// Sections: CONFIG, PUZZLES, random numbers, saved data, sound, input, the game,
+// drawing, screens, main loop, test hook.
+// =====================================================================================
+
+// ---------- CONFIG ----------
+// GAME_ID must be exactly the game's folder name. Saved data is stored under "<GAME_ID>.something".
+const GAME_ID = 'foursies';
+const TITLE = 'Foursies';
+const SCORE_NAME = 'points';
+const CFG = {
+  STEPS_PER_SECOND: 60,             // the simulation always moves in steps of exactly 1/60 s
+  MISTAKES: 4,                      // the 4th wrong guess ends the game
+  GROUP_POINTS: 100,                // for each group found
+  SPARE_POINTS: 50,                 // on a win, for each mistake you didn't use
+  SPEED_POINTS: 300,                // on a win, minus 1 for every second you took
+  MAX_WORD: 20,                     // longest word (or short phrase) that fits on a tile
+  END_WAIT: 1500,                   // milliseconds to look at the finished board before the results
+  MAX_SECONDS: 300,                 // a bot run longer than this counts as a fail (players have no time limit)
+};
+const COLORS = ['#ffd75e', '#86e2a2', '#86c8ff', '#cfa4ff']; // group colors, easiest to trickiest (same as --g0 to --g3)
+
+// ---------- PUZZLES ----------
+// Each line is one group: [what they have in common, four words]. Easiest group first, trickiest last.
+// All of them were written for this game. To add one, copy a block; the test checks it for mistakes.
+const PUZZLES = [
+  [['Pets', 'HAMSTER', 'GOLDFISH', 'PARROT', 'KITTEN'],
+   ['Things with shells', 'TURTLE', 'EGG', 'TACO', 'WALNUT'],
+   ['Things with keys', 'PIANO', 'LAPTOP', 'MAP', 'JANITOR'],
+   ['___ball', 'SNOW', 'FOOT', 'BASKET', 'EYE']],
+  [['Pizza toppings', 'MUSHROOM', 'PEPPERONI', 'OLIVE', 'ONION'],
+   ['Shades of green', 'LIME', 'MINT', 'FOREST', 'EMERALD'],
+   ['Things with layers', 'CAKE', 'LASAGNA', 'EARTH', 'ATMOSPHERE'],
+   ['Start with a body part', 'CHINA', 'LEGEND', 'ARMY', 'HANDLE']],
+  [['Garden tools', 'RAKE', 'HOE', 'TROWEL', 'SPADE'],
+   ['Card games', 'WAR', 'SNAP', 'HEARTS', 'GO FISH'],
+   ['Things with wings', 'PLANE', 'BAT', 'FAIRY', 'BUTTERFLY'],
+   ['___paper', 'SAND', 'NEWS', 'WALL', 'TOILET']],
+  [['Falls from the sky', 'RAIN', 'SNOW', 'HAIL', 'SLEET'],
+   ['Say hello', 'WAVE', 'GREET', 'SALUTE', 'WELCOME'],
+   ['At the beach', 'SAND', 'SHELL', 'UMBRELLA', 'TOWEL'],
+   ['Hidden numbers', 'BONE', 'KITTEN', 'FREIGHT', 'NETWORK']],
+  [['Chess pieces', 'ROOK', 'KNIGHT', 'BISHOP', 'PAWN'],
+   ['Bed sizes', 'TWIN', 'FULL', 'QUEEN', 'KING'],
+   ['___ bee', 'HONEY', 'BUMBLE', 'WORKER', 'SPELLING'],
+   ['Sound like a letter', 'SEA', 'TEA', 'EYE', 'QUEUE']],
+  [['Planets', 'MARS', 'VENUS', 'SATURN', 'MERCURY'],
+   ['Laundry day', 'WASH', 'DRY', 'FOLD', 'IRON'],
+   ['Metals', 'GOLD', 'SILVER', 'COPPER', 'TIN'],
+   ['___berry', 'STRAW', 'BLUE', 'BLACK', 'GOOSE']],
+  [['Baseball gear', 'BAT', 'BALL', 'GLOVE', 'HELMET'],
+   ['Awake at night', 'OWL', 'RACCOON', 'HEDGEHOG', 'MOTH'],
+   ["In Cinderella's story", 'SLIPPER', 'PUMPKIN', 'MIDNIGHT', 'STEPSISTER'],
+   ['Fire___', 'FLY', 'WORK', 'PLACE', 'TRUCK']],
+  [['School supplies', 'PENCIL', 'RULER', 'ERASER', 'NOTEBOOK'],
+   ['In charge', 'BOSS', 'CHIEF', 'CAPTAIN', 'LEADER'],
+   ['Sticky things', 'GLUE', 'TAPE', 'MAGNET', 'GUM'],
+   ['New word when spelled backward', 'STAR', 'DRAWER', 'DIAPER', 'STRESSED']],
+  [['Fruit', 'APPLE', 'PEAR', 'PEACH', 'PLUM'],
+   ['Computer gear', 'MOUSE', 'KEYBOARD', 'MONITOR', 'SPEAKER'],
+   ["Birds that can't fly", 'KIWI', 'PENGUIN', 'EMU', 'OSTRICH'],
+   ['___ cheese', 'COTTAGE', 'CREAM', 'STRING', 'SWISS']],
+  [['Dogs', 'BEAGLE', 'POODLE', 'BOXER', 'HUSKY'],
+   ['Athletes', 'GYMNAST', 'SPRINTER', 'DIVER', 'FENCER'],
+   ['Sandwiches', 'CLUB', 'SUB', 'HERO', 'MELT'],
+   ['Super___', 'MARKET', 'STAR', 'GLUE', 'POWER']],
+  [['Dances', 'TANGO', 'WALTZ', 'BALLET', 'TAP'],
+   ['Dips', 'SALSA', 'GUACAMOLE', 'HUMMUS', 'RANCH'],
+   ['Water comes out of it', 'WELL', 'SPRING', 'HOSE', 'FOUNTAIN'],
+   ['Magic ___', 'CARPET', 'WAND', 'TRICK', 'MARKER']],
+  [['Quick looks', 'GLANCE', 'PEEK', 'GLIMPSE', 'PEEP'],
+   ['Parts of a tree', 'BARK', 'BRANCH', 'LEAF', 'TRUNK'],
+   ['Dog sounds', 'GROWL', 'WHINE', 'HOWL', 'YIP'],
+   ['Silent first letter', 'KNEE', 'GNOME', 'WRIST', 'HOUR']],
+  [['Found on a chessboard', 'BLACK', 'WHITE', 'CHECKERS', 'SQUARE'],
+   ['How chess pieces move', 'DIAGONAL', 'STRAIGHT', 'FORWARD', 'ELL'],
+   ['Chess moves and tricks', 'CASTLE', 'FORK', 'MATE', 'GAMBIT'],
+   ['Hiding a chess piece', 'SPAWN', 'BROOK', 'STOCKING', 'ARCHBISHOP']],
+];
+// Puzzles that open on a date: { puzzle number counting from 0: the moment it opens }. Before then the puzzle
+// isn't shown at all; from then on, Play goes to it first until it's solved. Only add new puzzles at the end of
+// the list, because players' solved marks are saved by number.
+// Date.UTC(year, month counting from 0, day, hour): midnight US Eastern is hour 5 in winter, hour 4 in summer.
+const OPENS = { 12: Date.UTC(2026, 11, 25, 5) };
+const isOpen = i => !OPENS[i] || Date.now() >= OPENS[i];
+// Returns what is wrong with a puzzle, or '' when it is fine. Used by the test hook.
+function puzzleProblem(groups) {
+  if (!Array.isArray(groups) || groups.length !== 4) return 'A puzzle needs 4 groups.';
+  const seen = new Set();
+  for (let i = 0; i < 4; i++) {
+    const g = groups[i];
+    if (!Array.isArray(g) || !g.every(s => typeof s === 'string') || !g[0]) return `Group ${i + 1} needs a name.`;
+    if (g.length !== 5 || g.some(w => !w)) return `Group ${i + 1} needs exactly 4 words. It has ${g.slice(1).filter(Boolean).length}.`;
+    for (const w of g.slice(1)) {
+      if (w.length > CFG.MAX_WORD) return `"${w}" is too long (${CFG.MAX_WORD} letters at most).`;
+      if (seen.has(w)) return `"${w}" is in the puzzle twice.`;
+      seen.add(w);
+    }
+  }
+  return '';
+}
+const STEP = 1 / CFG.STEPS_PER_SECOND;
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// ---------- SEEDED RANDOM NUMBERS ----------
+// Use rand() for anything that changes the game (where things appear, which way they move), so the
+// same seed always gives the same game. Math.random() is fine for looks only (sparkles, shake).
+let rngState = 1;
+function seedRandom(seed) { rngState = (seed >>> 0) || 1; }
+function rand() { // "mulberry32": small, fast and good enough for games
+  let t = (rngState += 0x6D2B79F5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// ---------- SAVED DATA ----------
+// Every key is prefixed with the folder name. If the browser blocks storage, scores stay in memory.
+const store = {
+  mem: {},
+  ok: (() => { try { const k = GAME_ID + '.__test'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch { return false; } })(),
+  get(key, fallback) {
+    try { const v = localStorage.getItem(GAME_ID + '.' + key); if (v != null) return JSON.parse(v); } catch { /* blocked or bad data */ }
+    return key in this.mem ? this.mem[key] : fallback;
+  },
+  set(key, value) { this.mem[key] = value; try { localStorage.setItem(GAME_ID + '.' + key, JSON.stringify(value)); } catch { /* memory only */ } },
+};
+const Scores = { // top-10 table: [{ initials, score, detail, date }], highest first
+  list() { const l = store.get('scores', []); return Array.isArray(l) ? l : []; },
+  qualifies(score) { const l = this.list(); return score > 0 && (l.length < 10 || score > l[l.length - 1].score); },
+  add(initials, score, detail) {
+    const entry = { initials, score, detail, date: new Date().toISOString().slice(0, 10) };
+    const l = this.list(); l.push(entry);
+    l.sort((a, b) => b.score - a.score); // sort is stable, so ties keep the earlier entry first
+    store.set('scores', l.slice(0, 10)); store.set('initials', initials);
+    return l.indexOf(entry); // its row in the table (10 or more means it did not make the cut)
+  },
+  top() { const l = this.list(); return l.length ? l[0].score : 0; },
+};
+
+// ---------- SOUND (made in code; starts only after the first tap or key, an iOS rule) ----------
+const Sound = {
+  ctx: null,
+  unlock() { if (this.ctx || Hook.mode === 'bot') return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* no sound */ } },
+  beep(freq, seconds = 0.12, type = 'square') {
+    if (!this.ctx || Hook.mode === 'bot') return;
+    if (this.ctx.state === 'suspended') this.ctx.resume(); // iOS pauses sound when you switch apps
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + seconds);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + seconds);
+  },
+  tune(notes, gap = 0.09) { if (this.ctx && Hook.mode !== 'bot') notes.forEach((f, i) => setTimeout(() => this.beep(f, 0.22, 'triangle'), i * gap * 1000)); },
+};
+
+// ---------- INPUT ----------
+// Taps, keys and the test hook all put moves in this one list. Game.update takes them out in order.
+// Moves: left, right, up, down (the keyboard cursor), pick, guess, clear, shuffle, and tap (a tile number).
+const Hook = { mode: null, steps: 0, held: 'idle' }; // test hook state; the hook itself is at the end
+const Input = {
+  moves: [],
+  push(move, tile = -1) { if (Game.state === 'play') this.moves.push({ move, tile }); },
+  clear() { this.moves.length = 0; },
+};
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const typing = e => e.target && e.target.matches && e.target.matches('input, textarea');
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down',
+  Space: 'pick', Enter: 'guess', NumpadEnter: 'guess', KeyC: 'clear', Backspace: 'clear', KeyS: 'shuffle' };
+
+addEventListener('keydown', e => {
+  Sound.unlock();
+  if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; // typing: no game shortcuts
+  if (e.code.startsWith('Arrow') || (e.code === 'Space' && Game.state === 'play')) e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') return Game.togglePause();
+  if (e.code === 'KeyF') return Full.toggle();
+  if (Game.state === 'play') {
+    if (KEYS[e.code]) { e.preventDefault(); UI.showCursor = true; Input.push(KEYS[e.code]); }
+  } else if (e.code === 'Enter' && !(e.target.matches && e.target.matches('button, a'))) UI.primary(); // a focused button handles Enter itself
+});
+addEventListener('blur', () => { if (!Hook.mode) Game.pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !Hook.mode) Game.pause(); });
+// stop pinch-zoom, double-tap zoom and long-press menus over the game
+for (const ev of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(ev, e => { if (!typing(e)) e.preventDefault(); });
+
+// ---------- THE GAME ----------
+// state: 'title' | 'play' | 'paused' | 'won' | 'lost'
+const Game = {
+  state: 'title', score: 0, time: 0, run: 0,
+  number: 0,           // which built-in puzzle (0 is the first)
+  groups: PUZZLES[0],  // the puzzle being played
+  tiles: [],           // words still on the board, in order: { word, group }
+  picked: [],          // the picked tiles
+  solved: [],          // group numbers found, in order
+  found: 0,            // how many of those the player found (the rest are shown after losing)
+  mistakes: 0, tried: new Set(), history: [],
+  cursor: 0,           // the tile the keyboard is on
+
+  start(number, seed = (Date.now() >>> 0)) {
+    seedRandom(seed); Input.clear();
+    this.number = number; this.groups = PUZZLES[number];
+    this.tiles = this.groups.flatMap((g, i) => g.slice(1).map(word => ({ word, group: i })));
+    this.picked = []; this.solved = []; this.found = 0; this.mistakes = 0; this.tried = new Set(); this.history = [];
+    this.score = 0; this.time = 0; this.cursor = 0; this.run++;
+    this.shuffle();
+    this.state = 'play';
+    UI.show(null);
+  },
+  shuffle() { // swap each tile with a random earlier one ("Fisher-Yates"), so every order is equally likely
+    const t = this.tiles;
+    for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
+  },
+
+  // One fixed step of the simulation. No drawing and no real clock in here, so bots can play fast.
+  update(dt) {
+    if (this.state !== 'play') return;
+    this.time += dt;
+    while (Input.moves.length && this.state === 'play') { const m = Input.moves.shift(); this.doMove(m.move, m.tile); }
+  },
+  doMove(move, tile) {
+    const rows = this.tiles.length / 4, x = this.cursor % 4, y = Math.floor(this.cursor / 4);
+    if (move === 'left') this.cursor = y * 4 + (x + 3) % 4;
+    if (move === 'right') this.cursor = y * 4 + (x + 1) % 4;
+    if (move === 'up') this.cursor = ((y + rows - 1) % rows) * 4 + x;
+    if (move === 'down') this.cursor = ((y + 1) % rows) * 4 + x;
+    if (move === 'pick') this.toggle(this.tiles[this.cursor]);
+    if (move === 'tap' && this.tiles[tile]) { this.cursor = tile; this.toggle(this.tiles[tile]); }
+    if (move === 'clear') this.picked = [];
+    if (move === 'shuffle') { this.shuffle(); Sound.beep(300, 0.08, 'triangle'); }
+    if (move === 'guess') this.guess();
+  },
+  toggle(t) {
+    const i = this.picked.indexOf(t);
+    if (i >= 0) { this.picked.splice(i, 1); Sound.beep(330, 0.06, 'triangle'); }
+    else if (this.picked.length < 4) { this.picked.push(t); Sound.beep(440 + 60 * this.picked.length, 0.07, 'triangle'); }
+  },
+  best() { // the most picked tiles that share a group
+    return Math.max(0, ...[0, 1, 2, 3].map(g => this.picked.filter(t => t.group === g).length));
+  },
+  guess() {
+    if (this.picked.length < 4) return UI.toast('Pick 4 words first');
+    const key = this.picked.map(t => t.word).sort().join('|');
+    if (this.tried.has(key)) return UI.toast('You already tried that');
+    this.tried.add(key); this.history.push(this.picked.map(t => t.group));
+    const same = this.best();
+    if (same === 4) {
+      const g = this.picked[0].group;
+      this.solve(g); this.found++; this.score += CFG.GROUP_POINTS;
+      Sound.tune([523, 659, 784]); UI.burst(g);
+      if (this.found === 4) {
+        this.score += CFG.SPARE_POINTS * (CFG.MISTAKES - this.mistakes) + Math.max(0, CFG.SPEED_POINTS - Math.floor(this.time));
+        this.end(true);
+      }
+    } else {
+      this.mistakes++; UI.shake(); Sound.beep(150, 0.25, 'sawtooth');
+      if (this.mistakes >= CFG.MISTAKES) return this.end(false);
+      UI.toast(same === 3 ? 'One away!' : 'Not a group');
+    }
+  },
+  solve(g) { // move a finished group off the board
+    this.solved.push(g); this.picked = [];
+    this.tiles = this.tiles.filter(t => t.group !== g);
+    this.cursor = clamp(this.cursor, 0, Math.max(0, this.tiles.length - 1));
+  },
+
+  // How close the player is to winning, from 0 to 1: groups found, plus how well the picked tiles go
+  // together. Only the test harness sees this; players never do, or it would give the answers away.
+  progress() {
+    if (this.state === 'won') return 1;
+    const same = this.best(), wrong = this.picked.length - same;
+    return Math.min(0.999, (this.found + 0.9 * Math.max(0, same - 0.5 * wrong) / 4) / 4);
+  },
+
+  end(won) {
+    this.state = won ? 'won' : 'lost'; this.picked = []; Input.clear();
+    if (!won) for (const g of [0, 1, 2, 3]) if (!this.solved.includes(g)) this.solve(g); // after losing, show the answers
+    if (Hook.mode === 'bot') return; // bot runs show no screens and save nothing
+    if (won) Sound.tune([523, 659, 784, 1047, 1319], 0.13); else Sound.tune([330, 262, 196], 0.18);
+    const run = this.run;
+    setTimeout(() => { if (this.run === run && (this.state === 'won' || this.state === 'lost')) UI.endRun(won); }, CFG.END_WAIT);
+  },
+  play(number) { Hook.mode = null; this.start(number === undefined ? UI.nextPuzzle() : number); }, // a player starting a run
+  pause() { if (this.state === 'play') { this.state = 'paused'; UI.show('scrPause'); } },
+  togglePause() { if (this.state === 'paused') { this.state = 'play'; UI.show(null); } else this.pause(); },
+  toTitle() { this.state = 'title'; Hook.mode = null; Input.clear(); UI.show('scrTitle'); },
+};
+
+// ---------- RENDERER (plain WebGL: colored triangles, no library) ----------
+const canvas = $('view');
+const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+const R = { verts: [], prog: null, buf: null };
+function initGL() {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  R.prog = gl.createProgram();
+  gl.attachShader(R.prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; attribute vec4 c; uniform vec2 size; varying vec4 v; void main(){ v=c; gl_Position=vec4(p.x/size.x*2.0-1.0, 1.0-p.y/size.y*2.0, 0.0, 1.0); }'));
+  gl.attachShader(R.prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec4 v; void main(){ gl_FragColor=v; }'));
+  gl.linkProgram(R.prog); gl.useProgram(R.prog);
+  R.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, R.buf);
+  const p = gl.getAttribLocation(R.prog, 'p'), c = gl.getAttribLocation(R.prog, 'c');
+  gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(c); gl.vertexAttribPointer(c, 4, gl.FLOAT, false, 24, 8);
+  R.size = gl.getUniformLocation(R.prog, 'size');
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(canvas.clientWidth * dpr); canvas.height = Math.round(canvas.clientHeight * dpr);
+  UI.fit();
+}
+const hex = (h, a = 1) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a];
+// tri() and rect() take screen pixels.
+function tri(x1, y1, x2, y2, x3, y3, c1, c2 = c1, c3 = c1) { R.verts.push(x1, y1, ...c1, x2, y2, ...c2, x3, y3, ...c3); }
+function rect(x, y, w, h, top, bottom = top) { tri(x, y, x + w, y, x, y + h, top, top, bottom); tri(x + w, y, x + w, y + h, x, y + h, top, bottom, bottom); }
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Backdrop: soft colored tiles drifting upward. Confetti: little squares when a group is found. Both are looks only.
+const DRIFT = Array.from({ length: 22 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 0.05 + Math.random() * 0.09, v: 0.008 + Math.random() * 0.014, a: Math.random() * 6, c: hex(COLORS[i % 4], 0.1) }));
+const confetti = [];
+function square(cx, cy, r, angle, color) { // a turned square, in screen pixels
+  const c = Math.cos(angle) * r, s = Math.sin(angle) * r;
+  tri(cx + c, cy + s, cx - s, cy + c, cx - c, cy - s, color); tri(cx + c, cy + s, cx - c, cy - s, cx + s, cy - c, color);
+}
+let drawn = 0;
+function draw(now) {
+  const dt = Math.min(0.05, (now - drawn) / 1000 || 0), W = canvas.width, H = canvas.height, big = Math.max(W, H); drawn = now;
+  R.verts.length = 0;
+  rect(0, 0, W, H, hex('#26346e'), hex('#0d1229'));
+  for (const d of DRIFT) {
+    if (!calm) { d.y -= d.v * dt; d.a += dt * 0.15; if (d.y < -0.15) { d.y = 1.15; d.x = Math.random(); } }
+    square(d.x * W, d.y * H, d.s * big, d.a, d.c);
+  }
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const p = confetti[i]; p.life -= dt; if (p.life <= 0) { confetti.splice(i, 1); continue; }
+    p.vy += 1.1 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.spin * dt;
+    square(p.x * W, p.y * H, p.s * big, p.a, [...p.c.slice(0, 3), Math.min(1, p.life)]);
+  }
+  gl.viewport(0, 0, W, H);
+  gl.uniform2f(R.size, W, H);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(R.verts), gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.TRIANGLES, 0, R.verts.length / 6);
+}
+
+// ---------- SCREENS AND BOARD ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ruler = document.createElement('canvas').getContext('2d'); // measures words so each one fits its tile
+const UI = {
+  pending: null,      // a finished run waiting for initials: { score, detail }
+  showCursor: false,  // the orange keyboard cursor only shows once a key has been used
+  layout: '', marks: '', toastTimer: 0,
+
+  show(id) { // show one screen, or null for just the board
+    if (document.activeElement) document.activeElement.blur();
+    for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+    $('play').hidden = !(id === null || id === 'scrPause' || id === 'scrEnd');
+    // the words are covered while paused, so pausing isn't free thinking time and the screen reads clearly
+    $('board').style.visibility = id === 'scrPause' ? 'hidden' : '';
+    const over = Game.state === 'won' || Game.state === 'lost';
+    for (const b of ['btnShuffle', 'btnClear', 'btnGuess', 'btnPause']) $(b).hidden = over;
+    $('toast').hidden = true;
+    if (id === 'scrTitle') this.syncTitle();
+    if (id === null) this.layout = ''; // redraw the board
+  },
+
+  // --- title ---
+  solvedList() { const l = store.get('solved', []); return Array.isArray(l) ? l : []; },
+  nextPuzzle() { // a newly opened puzzle first, then the first unsolved one, then simply the next one
+    const done = this.solvedList(), open = PUZZLES.map((_, i) => i).filter(isOpen), left = open.filter(i => !done.includes(i));
+    return left.find(i => OPENS[i]) ?? left[0] ?? open[(open.indexOf(Game.number) + 1) % open.length];
+  },
+  syncTitle() {
+    const top = Scores.top(), bot = window.BOT_SCORES && window.BOT_SCORES.champion, done = this.solvedList();
+    $('titleTop').textContent = top ? `Top score: ${top} ${SCORE_NAME}` : '';
+    $('titleBot').textContent = bot ? `Bot's best: ${bot.score} ${SCORE_NAME}. Can you beat it?` : '';
+    $('titleBuild').textContent = window.GAME_BUILD ? `Build ${window.GAME_BUILD}` : '';
+    $('keysNote').hidden = isTouch;
+    $('btnPlay').textContent = OPENS[this.nextPuzzle()] ? 'Play the new puzzle!' : `Play puzzle ${this.nextPuzzle() + 1}`;
+    $('picker').innerHTML = PUZZLES.map((_, i) => !isOpen(i) ? '' : `<button data-n="${i}" class="${done.includes(i) ? 'done' : ''}" aria-label="Puzzle ${i + 1}${done.includes(i) ? ', solved' : ''}">${i + 1}</button>`).join('');
+  },
+
+  bar(g, pop) { // a finished group: its name, its words, and 1 to 4 dots for how tricky it was
+    const [name, ...words] = Game.groups[g];
+    return `<div class="group c${g} ${pop ? 'pop' : ''}"><b>${esc(name)}</b><small>${esc(words.join(', '))}</small><small class="pips" aria-hidden="true">${'&#9679;'.repeat(g + 1)}${'&#9675;'.repeat(3 - g)}</small></div>`;
+  },
+
+  // --- the board: rebuilt only when the tiles move, re-marked when the picks change ---
+  sync() {
+    if ($('play').hidden) return;
+    const layout = [Game.run, Game.solved, Game.tiles.map(t => t.word)].join('/');
+    if (layout !== this.layout) {
+      const fresh = this.layout && Game.solved.length;
+      this.layout = layout; this.marks = '';
+      $('board').innerHTML = Game.solved.map((g, i) => this.bar(g, fresh && i === Game.solved.length - 1)).join('') + Game.tiles.map((t, i) => `<button class="tile" tabindex="-1" data-i="${i}">${esc(t.word)}</button>`).join('');
+      $('hudName').textContent = `Puzzle ${Game.number + 1}`;
+      this.fit();
+    }
+    const marks = [Game.picked.map(t => t.word), Game.cursor, this.showCursor, Game.mistakes, Game.state].join('/');
+    if (marks === this.marks) return;
+    this.marks = marks;
+    document.querySelectorAll('.tile').forEach((el, i) => {
+      const on = Game.picked.includes(Game.tiles[i]);
+      el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+      el.classList.toggle('cursor', this.showCursor && i === Game.cursor && Game.state === 'play');
+    });
+    const left = CFG.MISTAKES - Game.mistakes;
+    $('lives').innerHTML = 'Mistakes left ' + Array.from({ length: CFG.MISTAKES }, (_, i) => `<i class="${i < left ? '' : 'gone'}"></i>`).join('');
+    $('lives').setAttribute('aria-label', `Mistakes left: ${left}`);
+    $('btnGuess').disabled = Game.picked.length < 4; $('btnClear').disabled = !Game.picked.length;
+  },
+  fit() { // the biggest text that fits: long words get smaller letters, phrases may use several lines
+    for (const el of document.querySelectorAll('.tile')) {
+      const parts = el.textContent.split(/\s+/), w = el.clientWidth * 0.92, h = el.clientHeight - 6;
+      ruler.font = `800 100px ${getComputedStyle(el).fontFamily}`;
+      const wide = Math.max(...parts.map(p => ruler.measureText(p).width)) / 100;
+      el.style.fontSize = clamp(Math.min(w / wide, h / (parts.length * 1.12)), 8, 24).toFixed(1) + 'px';
+    }
+  },
+  toast(text) {
+    if (Hook.mode === 'bot') return;
+    $('toast').textContent = text; $('toast').hidden = false;
+    clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => { $('toast').hidden = true; }, 1600);
+  },
+  shake() {
+    if (Hook.mode === 'bot') return;
+    $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
+    setTimeout(() => $('board').classList.remove('shake'), 450);
+  },
+  burst(group, n = 40) {
+    if (Hook.mode === 'bot' || calm) return;
+    for (let i = 0; i < n; i++) confetti.push({ x: 0.5 + (Math.random() - 0.5) * 0.6, y: 0.45, vx: (Math.random() - 0.5) * 0.7, vy: -0.3 - Math.random() * 0.6, a: 0, spin: Math.random() * 12 - 6, s: 0.005 + Math.random() * 0.006, life: 1.5 + Math.random(), c: hex(COLORS[group]) });
+  },
+
+  // --- high scores and results ---
+  table(newRow = -1) { // newRow: which row to highlight
+    const l = Scores.list();
+    const rows = l.map((e, i) => `<tr class="${i === newRow ? 'new' : ''}"><td>${i + 1}.</td><td>${esc(e.initials)}</td><td>${esc(e.score)}</td><td>${esc(e.detail || '')}</td></tr>`).join('');
+    return (l.length ? `<table>${rows}</table>` : '<p>No scores yet. Be the first!</p>') + (store.ok ? '' : '<p class="note">Scores can\'t be saved in this browser.</p>');
+  },
+  endRun(won) {
+    const score = Game.score, detail = `Puzzle ${Game.number + 1}${won ? '' : `, ${Game.found} of 4`}`;
+    const bot = window.BOT_SCORES && window.BOT_SCORES.champion;
+    if (won && !Hook.mode) store.set('solved', [...new Set([...this.solvedList(), Game.number])]);
+    $('endTitle').textContent = won ? (Game.mistakes ? 'You did it!' : 'Perfect!') : 'Out of guesses';
+    $('endBoard').innerHTML = [0, 1, 2, 3].map(g => this.bar(g)).join(''); // the finished puzzle
+    $('history').innerHTML = Game.history.flat().map(g => `<i class="c${g}"></i>`).join('');
+    $('endScore').textContent = `Score: ${score} ${SCORE_NAME}`;
+    $('endBot').textContent = bot && score > bot.score ? 'You beat the bot!' : '';
+    const saving = !Hook.mode && Scores.qualifies(score); // test runs never save scores
+    this.pending = saving ? { score, detail } : null;
+    $('endForm').hidden = !saving;
+    $('endTable').innerHTML = this.table();
+    $('btnAgain').textContent = won ? 'Next puzzle' : 'Try again';
+    this.show('scrEnd');
+    if (won) for (const g of [0, 1, 2, 3]) this.burst(g);
+    if (saving) { $('initials').value = store.get('initials', ''); if (!isTouch) $('initials').focus(); }
+  },
+  save() { // also called when leaving the screen, so a score is never lost
+    if (!this.pending) return;
+    const initials = ($('initials').value.toUpperCase().replace(/[^A-Z]/g, '') || '???').slice(0, 3);
+    const row = Scores.add(initials, this.pending.score, this.pending.detail);
+    this.pending = null; $('endForm').hidden = true; $('initials').blur();
+    $('endTable').innerHTML = this.table(row);
+  },
+  again() { this.save(); Game.play(Game.state === 'lost' ? Game.number : undefined); },
+  primary() { // what Enter does on each screen
+    if (Game.state === 'title') return $('scrScores').hidden ? Game.play() : this.show('scrTitle');
+    if (Game.state === 'paused') return Game.togglePause();
+    if (!$('scrEnd').hidden) this.again();
+  },
+};
+$('initials').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); });
+$('initials').addEventListener('keydown', e => { if (e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); UI.save(); } });
+const onTap = (id, fn) => $(id).addEventListener('click', () => { Sound.unlock(); fn(); });
+onTap('btnPlay', () => Game.play());
+setInterval(() => { if (!$('scrTitle').hidden) UI.syncTitle(); }, 15000); // so a dated puzzle appears even if the title was left open
+onTap('btnScores', () => { $('scoresTable').innerHTML = UI.table(); UI.show('scrScores'); });
+onTap('btnBack', () => UI.show('scrTitle'));
+onTap('btnPause', () => Game.togglePause());
+onTap('btnResume', () => Game.togglePause());
+onTap('btnQuit', () => Game.toTitle());
+onTap('btnSave', () => UI.save());
+onTap('btnAgain', () => UI.again());
+onTap('btnMenu', () => { UI.save(); Game.toTitle(); });
+$('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Sound.unlock(); Game.play(+b.dataset.n); } });
+// Board buttons act on touch-down so they feel instant, and never take the keyboard focus.
+$('play').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const move = { btnShuffle: 'shuffle', btnClear: 'clear', btnGuess: 'guess' }[b.id];
+  if (!move && !b.classList.contains('tile')) return;
+  e.preventDefault(); Sound.unlock(); UI.showCursor = false;
+  if (move) Input.push(move); else Input.push('tap', +b.dataset.i);
+});
+$('play').addEventListener('mousedown', e => { if (e.target.closest('.tile, #tools')) e.preventDefault(); });
+
+// ---------- FULL SCREEN ----------
+// iPhones never let a web page go full screen; the note tells players to use Add to Home Screen.
+const Full = {
+  supported: () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+  toggle() {
+    const el = document.documentElement, on = document.fullscreenElement || document.webkitFullscreenElement;
+    const blocked = () => { $('fullNote').hidden = false; $('fullNote').textContent = 'Full screen is blocked here. On an iPhone or iPad: tap Share, then Add to Home Screen, and open the game from its new icon.'; };
+    if (on) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (!this.supported()) return blocked();
+    try { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(blocked); } catch { blocked(); }
+  },
+};
+onTap('btnFull', () => Full.toggle());
+
+// ---------- MAIN LOOP ----------
+// Real time is chopped into fixed steps, so the game plays the same on slow and fast screens.
+// In bot mode this loop only draws; the test hook's step() is the only thing that moves time.
+let last = 0, owed = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  if (Hook.mode !== 'bot') { owed += dt; while (owed >= STEP) { Game.update(STEP); if (Hook.mode) Hook.steps++; owed -= STEP; } }
+  UI.sync(); draw(now);
+  requestAnimationFrame(frame);
+}
+if (gl) { initGL(); addEventListener('resize', resize); resize(); UI.show('scrTitle'); requestAnimationFrame(frame); }
+else document.body.insertAdjacentHTML('beforeend', '<section class="screen"><div class="card"><h1>Sorry!</h1><p>This browser can\'t draw the game (WebGL is off).</p></div></section>');
+
+// ---------- HOSTING EXTRAS (only switch on when served from games/<name>/ on the site) ----------
+if (/\/games\/[^/]+\/?(index\.html)?$/.test(location.pathname)) {
+  $('allGames').hidden = false; onTap('allGames', () => { location.href = '../../'; });
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+window.__game = { Game, Input, Scores, UI, CFG, PUZZLES, store }; // for test_game.py
+
+// ---------- TEST HOOK (spec v1) ----------
+// Lets the test harness and its bots play the game. See test-harness/GAME_TEST_HOOK_SPEC.md.
+// Nothing changes for players unless something calls reset().
+(() => {
+  const ACTIONS = [
+    { id: 'idle', desc: 'Do nothing (let go, so the same button can be pressed again)' },
+    { id: 'left', desc: 'Move the cursor one tile left' }, { id: 'right', desc: 'Move the cursor one tile right' },
+    { id: 'up', desc: 'Move the cursor one row up' }, { id: 'down', desc: 'Move the cursor one row down' },
+    { id: 'pick', desc: 'Pick the word under the cursor, or put it back' },
+    { id: 'guess', desc: 'Guess that the 4 picked words are a group' },
+    { id: 'clear', desc: 'Put all picked words back' },
+  ];
+  const MAX_STEPS = CFG.MAX_SECONDS * CFG.STEPS_PER_SECOND;
+  const status = () => Game.state === 'won' ? 'won' : Game.state === 'lost' ? 'lost' : Hook.steps >= MAX_STEPS ? 'timeout' : 'playing';
+
+  window.GAME_TEST_HOOK = {
+    version: 1,
+    info: () => ({
+      spec: 1, title: TITLE, stepsPerSecond: CFG.STEPS_PER_SECOND, levelCount: 1, scoreName: SCORE_NAME,
+      maxSteps: MAX_STEPS, actions: ACTIONS.map(a => ({ ...a })),
+      keys: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], pick: ['Space'], guess: ['Enter'], clear: ['KeyC'] },
+      smokeAction: 'right', stallSeconds: 30,
+    }),
+    reset({ seed = 1, level = 0, realtime = false } = {}) { // the seed picks the puzzle and the tile order
+      UI.pending = null;
+      Hook.mode = realtime ? 'realtime' : 'bot'; Hook.steps = 0; Hook.held = 'idle';
+      Game.start((seed + PUZZLES.length - 1) % PUZZLES.length, seed);
+      return this.getState();
+    },
+    step(action = 'idle', n = 1) {
+      if (!ACTIONS.some(a => a.id === action)) throw new Error('Unknown action: ' + action);
+      if (Hook.mode !== 'bot') throw new Error('Call reset() (bot mode) before step()');
+      if (action !== Hook.held && action !== 'idle') Input.push(action); // holding a button is one press
+      Hook.held = action;
+      for (let i = 0; i < n && status() === 'playing'; i++) { Game.update(STEP); Hook.steps++; }
+      return this.getState();
+    },
+    getState() {
+      return {
+        status: status(), score: Game.score, lives: CFG.MISTAKES - Game.mistakes, livesLost: Game.mistakes,
+        level: 0, levelsCompleted: Game.state === 'won' ? 1 : 0, progress: Game.progress(), steps: Hook.steps,
+        player: { x: Game.cursor % 4, y: Math.floor(Game.cursor / 4), picked: Game.picked.length },
+      };
+    },
+    observe() { // what a bot "sees": only what is on the screen, never which group a word is in
+      const cell = (t, i) => (i === Game.cursor ? '>' : ' ') + (Game.picked.includes(t) ? `[${t.word}]` : t.word);
+      const rows = [];
+      for (let i = 0; i < Game.tiles.length; i += 4) rows.push(Game.tiles.slice(i, i + 4).map((t, k) => cell(t, i + k)).join(' | '));
+      return {
+        text: 'Find 4 words that go together. Legend: > cursor, [WORD] picked.\n' + rows.join('\n')
+          + Game.solved.map(g => `\nFound: ${Game.groups[g][0]}: ${Game.groups[g].slice(1).join(', ')}`).join(''),
+        facts: { picked: `${Game.picked.length} of 4`, mistakesLeft: CFG.MISTAKES - Game.mistakes },
+      };
+    },
+    selfCheck() { // every built-in puzzle must have 4 named groups of 4 different words
+      return PUZZLES.map((p, i) => ({ level: i + 1, severity: 'error', message: puzzleProblem(p) })).filter(x => x.message);
+    },
+  };
+})();
+</script>
+</body>
+</html>

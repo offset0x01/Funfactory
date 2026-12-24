@@ -1,0 +1,24 @@
+{
+  "game": "Foursies",
+  "bots": {
+    "evolutionary": {
+      "label": "Evolution Bot",
+      "start": 0,
+      "mid": 0,
+      "best": 866,
+      "won": true,
+      "passes": [
+        0,
+        0,
+        866
+      ]
+    }
+  },
+  "updated": "2026-12-24T21:02:15Z",
+  "champion": {
+    "bot": "evolutionary",
+    "label": "Evolution Bot",
+    "score": 866,
+    "won": true
+  }
+}

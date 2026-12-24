@@ -2,6 +2,10 @@
 
 Dated changes to the build spec (`AGENTS.md`) and the scaffolding around it. Newest first. Add a line here whenever you change how games are built or integrated.
 
+## 2026-12-24
+
+- **Faster privacy check.** `check_private.py` (and the same scan in `smoke`) took over a minute on files with one very long run of letters, such as the word list in `threeble`. The email pattern now starts only at the beginning of a run, which finds the same things in under a second. No games need changes.
+
 ## 2026-11-21
 
 - `AGENTS.md` brought up to date after the online fixes: the relay's measured speed (about 100 ms each way, a public broker throttling at 20 messages a second) and which games it suits; how to test online for real (the Claude desktop app's built-in browser can reach the brokers but can't make direct links, so two of its tabs test the relay; real devices must show the same Build number); the online screen says devices *usually* connect directly; new rule under "Keep it appropriate": filter outside text such as word lists for crude words and slurs. The starter's online screen wording changed to match (`threeble` too). No other games need changes.
