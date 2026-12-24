@@ -82,7 +82,13 @@ with GameSession(str(GAME)) as g:
     for group in range(4):
         tap_words(pg, [(group, 4)])
         guess(pg)
-    pg.wait_for_selector("#scrEnd:not([hidden])")
+    pg.wait_for_selector("#scrParty:not([hidden])")
+    check(pg.inner_text("#partyText") == "Christmas puzzle win!" and not pg.is_visible("#board"), "solving it starts the party")
+    first = pg.locator("#view").screenshot()
+    pg.wait_for_timeout(500)
+    check(pg.locator("#view").screenshot() != first, "the king spins")
+    pg.wait_for_selector("#scrEnd:not([hidden])", timeout=20000)
+    check("END WITH A CHESS PIECE" in pg.inner_text("#endBoard").upper() and pg.is_hidden("#scrParty"), "the party ends by itself and shows the finished puzzle")
     pg.screenshot(path=str(SHOTS / "dated-end.png"))
     pg.click("#btnMenu")
     check(pg.inner_text("#btnPlay") == "Play puzzle 1", "once it's solved, Play goes back to the other puzzles")
@@ -151,6 +157,8 @@ with GameSession(str(GAME)) as g:
     pg.click("#btnMenu")
     check(pg.locator("#picker .done").count() == 1 and "2" in pg.inner_text("#btnPlay"), "the solved puzzle is marked, and Play goes to the next one")
 
+    check(js("!PARTIES[0]"), "ordinary puzzles have no party")
+
     # ---------- keyboard only: solve puzzle 2 ----------
     pg.keyboard.press("Enter")
     for group in range(4):
@@ -186,6 +194,15 @@ with GameSession(str(GAME)) as g:
     for name, size in (("small phone", (320, 568)), ("phone", (390, 844)), ("phone sideways", (844, 390)), ("small phone sideways", (568, 320)), ("tablet", (820, 1180))):
         g.open(viewport=size, touch=True)
         pg = g.page
+        pg.evaluate("() => { const G = __game.Game; G.play(12); G.end(true); }")
+        pg.wait_for_selector("#scrParty:not([hidden])")
+        pg.wait_for_timeout(300)
+        pg.screenshot(path=str(SHOTS / f"{name.replace(' ', '-')}-party.png"))
+        box = pg.locator("#scrParty button").bounding_box()
+        check(box["y"] + box["height"] <= size[1] and pg.evaluate("document.querySelector('#partyText').scrollWidth <= innerWidth"), f"{name}: the party fits the screen")
+        pg.touchscreen.tap(size[0] / 2, size[1] / 2)
+        check(pg.is_visible("#scrEnd") and pg.is_visible("#endBoard"), f"{name}: a tap anywhere skips to the finished puzzle")
+        pg.evaluate("() => { __game.UI.pending = null; __game.Game.toTitle(); localStorage.clear(); }")
         bad = []
         for n in range(pg.evaluate("__game.PUZZLES.length")):
             pg.evaluate("n => __game.Game.play(n)", n)

@@ -70,6 +70,9 @@ button:disabled { opacity: .45; cursor: default; }
 }
 @media (max-width: 360px) { #board { gap: 6px; } #hud { gap: 8px; } #lives { font-size: 12px; gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { .shake .tile.on, .group.pop { animation: none; } }
+#scrParty { background: none; flex-direction: column; justify-content: space-between; overflow: hidden; cursor: pointer;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+#partyText { margin: 0; font-size: clamp(28px, min(8.5vw, 9vh), 60px); line-height: 1.1; text-align: center; color: #ffe08a; text-shadow: 0 3px 0 #7a1f2b, 0 0 24px rgba(255,200,80,.5); }
 #endBoard { display: grid; gap: 8px; margin: 12px 0; } #endBoard .group { padding: 10px; } /* the finished puzzle is the star of the results screen */
 
 .screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(12,16,38,.72); overflow: auto; }
@@ -134,6 +137,11 @@ tr.new td { color: var(--good); font-weight: 700; }
   </div>
 </section>
 
+<section class="screen" id="scrParty" hidden>
+  <h1 id="partyText" role="status"></h1>
+  <button class="primary">See the puzzle</button>
+</section>
+
 <section class="screen" id="scrEnd" hidden>
   <div class="card">
     <h1 id="endTitle"></h1>
@@ -160,11 +168,11 @@ tr.new td { color: var(--good); font-weight: 700; }
 
 <!-- The build number, written by stamp_build.py right before publishing. -->
 <!-- BUILD-START -->
-<script>window.GAME_BUILD = "2026.12.24-1632";</script>
+<script>window.GAME_BUILD = "2026.12.24-1657";</script>
 <!-- BUILD-END -->
 <!-- The test harness writes the bots' scores between these two markers. Keep them before the main script. -->
 <!-- BOT-SCORES-START -->
-<script>window.BOT_SCORES = {"game":"Foursies","bots":{"evolutionary":{"label":"Evolution Bot","start":0,"mid":0,"best":866,"won":true,"passes":[0,0,866]}},"updated":"2026-12-24T21:02:15Z","champion":{"bot":"evolutionary","label":"Evolution Bot","score":866,"won":true}};</script>
+<script>window.BOT_SCORES = {"game":"Foursies","bots":{"evolutionary":{"label":"Evolution Bot","start":0,"mid":0,"best":866,"won":true,"passes":[0,0,866]}},"updated":"2026-12-24T21:55:10Z","champion":{"bot":"evolutionary","label":"Evolution Bot","score":866,"won":true}};</script>
 <!-- BOT-SCORES-END -->
 
 <script>
@@ -187,6 +195,7 @@ const CFG = {
   SPARE_POINTS: 50,                 // on a win, for each mistake you didn't use
   SPEED_POINTS: 300,                // on a win, minus 1 for every second you took
   MAX_WORD: 20,                     // longest word (or short phrase) that fits on a tile
+  PARTY_TIME: 9000,                 // milliseconds the party lasts before the results (a tap skips it)
   END_WAIT: 1500,                   // milliseconds to look at the finished board before the results
   MAX_SECONDS: 300,                 // a bot run longer than this counts as a fail (players have no time limit)
 };
@@ -245,15 +254,17 @@ const PUZZLES = [
    ['Dog sounds', 'GROWL', 'WHINE', 'HOWL', 'YIP'],
    ['Silent first letter', 'KNEE', 'GNOME', 'WRIST', 'HOUR']],
   [['Found on a chessboard', 'BLACK', 'WHITE', 'CHECKERS', 'SQUARE'],
-   ['How chess pieces move', 'DIAGONAL', 'STRAIGHT', 'FORWARD', 'ELL'],
    ['Chess moves and tricks', 'CASTLE', 'FORK', 'MATE', 'GAMBIT'],
-   ['Hiding a chess piece', 'SPAWN', 'BROOK', 'STOCKING', 'ARCHBISHOP']],
+   ['___mate', 'CHECK', 'STALE', 'CLASS', 'ROOM'],
+   ['End with a chess piece', 'SPAWN', 'BROOK', 'STOCKING', 'ARCHBISHOP']],
 ];
 // Puzzles that open on a date: { puzzle number counting from 0: the moment it opens }. Before then the puzzle
 // isn't shown at all; from then on, Play goes to it first until it's solved. Only add new puzzles at the end of
 // the list, because players' solved marks are saved by number.
 // Date.UTC(year, month counting from 0, day, hour): midnight US Eastern is hour 5 in winter, hour 4 in summer.
 const OPENS = { 12: Date.UTC(2026, 11, 25, 5) };
+// Puzzles with a party when they are solved: { puzzle number counting from 0: what the party says }.
+const PARTIES = { 12: 'Christmas puzzle win!' };
 const isOpen = i => !OPENS[i] || Date.now() >= OPENS[i];
 // Returns what is wrong with a puzzle, or '' when it is fine. Used by the test hook.
 function puzzleProblem(groups) {
@@ -322,7 +333,7 @@ const Sound = {
     o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + seconds);
     o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + seconds);
   },
-  tune(notes, gap = 0.09) { if (this.ctx && Hook.mode !== 'bot') notes.forEach((f, i) => setTimeout(() => this.beep(f, 0.22, 'triangle'), i * gap * 1000)); },
+  tune(notes, gap = 0.09) { if (this.ctx && Hook.mode !== 'bot') notes.forEach((f, i) => f && setTimeout(() => this.beep(f, 0.22, 'triangle'), i * gap * 1000)); },
 };
 
 // ---------- INPUT ----------
@@ -449,7 +460,7 @@ const Game = {
     if (Hook.mode === 'bot') return; // bot runs show no screens and save nothing
     if (won) Sound.tune([523, 659, 784, 1047, 1319], 0.13); else Sound.tune([330, 262, 196], 0.18);
     const run = this.run;
-    setTimeout(() => { if (this.run === run && (this.state === 'won' || this.state === 'lost')) UI.endRun(won); }, CFG.END_WAIT);
+    setTimeout(() => { if (this.run === run && (this.state === 'won' || this.state === 'lost')) won && PARTIES[this.number] ? UI.party() : UI.endRun(won); }, CFG.END_WAIT);
   },
   play(number) { Hook.mode = null; this.start(number === undefined ? UI.nextPuzzle() : number); }, // a player starting a run
   pause() { if (this.state === 'play') { this.state = 'paused'; UI.show('scrPause'); } },
@@ -491,14 +502,76 @@ function square(cx, cy, r, angle, color) { // a turned square, in screen pixels
   const c = Math.cos(angle) * r, s = Math.sin(angle) * r;
   tri(cx + c, cy + s, cx - s, cy + c, cx - c, cy - s, color); tri(cx + c, cy + s, cx - c, cy - s, cx + s, cy - c, color);
 }
+// ---------- THE PARTY: a chess king dressed as a Christmas tree ----------
+// The king is a "lathe" shape: an outline spun around a pole, like clay on a potter's wheel. Each line is one
+// point of the outline, from the floor up: [distance from the pole, height, color of the band above it].
+const LEAF = '#1f9a55', LEAF2 = '#27b064', GOLD = '#ffcf4d', CREAM = '#f7f0dd';
+const KING = [
+  [0, 0, CREAM], [1, 0, CREAM], [1.02, 0.14, CREAM], [0.93, 0.24, GOLD], [0.93, 0.34, CREAM], [0.6, 0.44, LEAF],
+  [0.84, 0.46, LEAF], [0.46, 1.04, LEAF], [0.68, 1.05, LEAF2], [0.36, 1.56, LEAF], [0.53, 1.57, LEAF], [0.25, 2.06, GOLD],
+  [0.5, 2.09, GOLD], [0.5, 2.19, GOLD], [0.27, 2.24, LEAF2], [0.33, 2.42, LEAF2], [0.5, 2.78, GOLD], [0.52, 2.88, GOLD],
+  [0.42, 2.9, LEAF], [0.26, 3.02, LEAF], [0.07, 3.1, GOLD], [0.05, 3.2, GOLD], [0, 3.2, GOLD]];
+const BAUBLES = [[0.8, 0.52, 7, '#ff5a5f'], [0.64, 1.12, 6, '#5ab8ff'], [0.5, 1.63, 5, '#ff9ad5'], [0.51, 2.83, 6, '#ff5a5f']]; // rows: distance, height, how many, color
+const SNOW = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 1.2 + Math.random() * 2.6, v: 0.05 + Math.random() * 0.09 }));
+const PARTY_SPIN = 1.5, PARTY_TILT = 0.24; // turn speed (radians a second) and how far we look down on it
+const shade = (h, light, shine = 0) => { const c = hex(h); return [c[0] * light + shine, c[1] * light + shine, c[2] * light + shine, 1]; };
+function drawParty(now, dt, W, H) {
+  rect(0, 0, W, H, hex('#0c1c3a'), hex('#0e3b36'));
+  const unit = Math.min(H * 0.6 / 3.9, W * 0.8 / 2.2), dot = Math.max(1, Math.min(W, H) / 400);
+  const t = calm ? 0.5 : now / 1000, spin = t * PARTY_SPIN, ct = Math.cos(PARTY_TILT), st = Math.sin(PARTY_TILT);
+  const flake = s => rect(s.x * W, s.y * H, s.s * dot, s.s * dot, [1, 1, 1, 0.75]);
+  for (const s of SNOW) { if (!calm) { s.y += s.v * dt; if (s.y > 1) { s.y = -0.02; s.x = Math.random(); } } if (s.s < 2.6) flake(s); }
+  // a point in the king's own space (angle, distance, height) to [screen x, screen y, how near it is]
+  const at = (x, y, z) => { const near = z * ct + y * st, up = y * ct - z * st, k = unit / (1 - near * 0.05); return [W / 2 + x * k, H * 0.79 - up * k, near]; };
+  const round = (a, r, y) => at(Math.cos(a) * r, y, Math.sin(a) * r);
+  const parts = []; // everything is painted from the farthest to the nearest (the base first, since the tree stands on it)
+  const N = 40, turn = Math.PI * 2 / N;
+  for (let i = 0; i + 1 < KING.length; i++) {
+    const [r1, y1, color] = KING[i], [r2, y2] = KING[i + 1], len = Math.hypot(r2 - r1, y2 - y1) || 1, nr = (y2 - y1) / len, ny = (r1 - r2) / len;
+    const light = a => { // brighter where the surface faces the lamp (up, left and in front)
+      const lit = -0.45 * Math.cos(a) * nr + 0.6 * ny + 0.66 * Math.sin(a) * nr;
+      return shade(color, 0.42 + 0.68 * Math.max(0, lit), 0.25 * Math.max(0, lit) ** 12);
+    };
+    for (let j = 0; j < N; j++) {
+      const a = j * turn, b = a + turn, m = a + turn / 2;
+      if (Math.sin(m) * nr * ct + ny * st <= -0.02) continue; // faces away from us
+      const p = round(a, r1, y1), q = round(b, r1, y1), s = round(b, r2, y2), u = round(a, r2, y2), ca = light(a), cb = light(b);
+      parts.push({ near: (p[2] + q[2] + s[2] + u[2]) / 4 - (i < 5 ? 2 : 0), paint() { tri(p[0], p[1], q[0], q[1], s[0], s[1], ca, cb, cb); tri(p[0], p[1], s[0], s[1], u[0], u[1], ca, cb, ca); } });
+    }
+  }
+  const ball = (x, y, r, inside, edge) => { for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7, b = a + Math.PI / 7; tri(x - r * 0.3, y - r * 0.35, x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(b) * r, y + Math.sin(b) * r, inside, edge, edge); } };
+  for (const [r, y, n, color] of BAUBLES) for (let k = 0; k < n; k++) {
+    const a = spin + k * Math.PI * 2 / n, p = round(a, r + 0.04, y); if (Math.sin(a) < -0.15) continue;
+    parts.push({ near: p[2] + 0.12, paint: () => ball(p[0], p[1], unit * 0.085, shade(color, 1, 0.45), shade(color, 0.7)) });
+  }
+  // twinkling lights winding up the three leafy skirts
+  for (const [r1, y1, r2, y2] of [[0.84, 0.46, 0.46, 1.04], [0.68, 1.05, 0.36, 1.56], [0.53, 1.57, 0.25, 2.06]]) for (let k = 0; k < 16; k++) {
+    const f = 0.25 + 0.65 * k / 16, a = spin + k * 0.85 + y1 * 2; if (Math.sin(a) < 0) continue;
+    const p = round(a, r1 + (r2 - r1) * f + 0.02, y1 + (y2 - y1) * f), glow = calm ? 1 : 0.55 + 0.45 * Math.sin(t * 5 + k * 1.9);
+    parts.push({ near: p[2] + 0.1, paint() { ball(p[0], p[1], unit * 0.075, [1, 0.95, 0.6, 0.45 * glow], [1, 0.8, 0.3, 0]); ball(p[0], p[1], unit * 0.026, [1, 1, 0.9, glow], [1, 0.9, 0.5, glow]); } });
+  }
+  // the star on top: ten points around a raised middle, front and back
+  const sy = 3.48, tip = k => { const a = Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.14 : 0.33; return [Math.cos(a) * r, sy + Math.sin(a) * r]; };
+  for (const side of [1, -1]) for (let k = 0; k < 10; k++) {
+    const flat = (x, y, z) => at(x * Math.cos(spin) - z * Math.sin(spin), y, x * Math.sin(spin) + z * Math.cos(spin));
+    const [x1, y1] = tip(k), [x2, y2] = tip(k + 1), m = flat(0, sy, 0.1 * side), p = flat(x1, y1, 0), q = flat(x2, y2, 0), c = shade(GOLD, k % 2 ? 1.05 : 0.78, k % 2 ? 0.12 : 0);
+    parts.push({ near: (m[2] + p[2] + q[2]) / 3, paint: () => tri(m[0], m[1], p[0], p[1], q[0], q[1], c) });
+  }
+  const s = at(0, sy, 0); ball(s[0], s[1], unit * 0.8, [1, 0.9, 0.5, 0.35], [1, 0.8, 0.3, 0]); // glow behind the star
+  parts.sort((a, b) => a.near - b.near); for (const p of parts) p.paint();
+  for (const f of SNOW) if (f.s >= 2.6) flake(f); // the biggest flakes fall in front
+}
 let drawn = 0;
 function draw(now) {
   const dt = Math.min(0.05, (now - drawn) / 1000 || 0), W = canvas.width, H = canvas.height, big = Math.max(W, H); drawn = now;
   R.verts.length = 0;
-  rect(0, 0, W, H, hex('#26346e'), hex('#0d1229'));
-  for (const d of DRIFT) {
-    if (!calm) { d.y -= d.v * dt; d.a += dt * 0.15; if (d.y < -0.15) { d.y = 1.15; d.x = Math.random(); } }
-    square(d.x * W, d.y * H, d.s * big, d.a, d.c);
+  if (!$('scrParty').hidden) drawParty(now, dt, W, H);
+  else {
+    rect(0, 0, W, H, hex('#26346e'), hex('#0d1229'));
+    for (const d of DRIFT) {
+      if (!calm) { d.y -= d.v * dt; d.a += dt * 0.15; if (d.y < -0.15) { d.y = 1.15; d.x = Math.random(); } }
+      square(d.x * W, d.y * H, d.s * big, d.a, d.c);
+    }
   }
   for (let i = confetti.length - 1; i >= 0; i--) {
     const p = confetti[i]; p.life -= dt; if (p.life <= 0) { confetti.splice(i, 1); continue; }
@@ -517,7 +590,7 @@ const ruler = document.createElement('canvas').getContext('2d'); // measures wor
 const UI = {
   pending: null,      // a finished run waiting for initials: { score, detail }
   showCursor: false,  // the orange keyboard cursor only shows once a key has been used
-  layout: '', marks: '', toastTimer: 0,
+  layout: '', marks: '', toastTimer: 0, partyTimer: 0,
 
   show(id) { // show one screen, or null for just the board
     if (document.activeElement) document.activeElement.blur();
@@ -600,6 +673,15 @@ const UI = {
     for (let i = 0; i < n; i++) confetti.push({ x: 0.5 + (Math.random() - 0.5) * 0.6, y: 0.45, vx: (Math.random() - 0.5) * 0.7, vy: -0.3 - Math.random() * 0.6, a: 0, spin: Math.random() * 12 - 6, s: 0.005 + Math.random() * 0.006, life: 1.5 + Math.random(), c: hex(COLORS[group]) });
   },
 
+  party() { // the spinning king, then the normal results
+    $('partyText').textContent = PARTIES[Game.number];
+    this.show('scrParty'); for (const g of [0, 1, 2, 3]) this.burst(g);
+    // "Jingle Bells" (1857), first line. 0 is a rest.
+    Sound.tune([659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659], 0.21);
+    clearTimeout(this.partyTimer); this.partyTimer = setTimeout(() => this.partyOver(), CFG.PARTY_TIME);
+  },
+  partyOver() { clearTimeout(this.partyTimer); if (!$('scrParty').hidden) this.endRun(true); },
+
   // --- high scores and results ---
   table(newRow = -1) { // newRow: which row to highlight
     const l = Scores.list();
@@ -635,6 +717,7 @@ const UI = {
   primary() { // what Enter does on each screen
     if (Game.state === 'title') return $('scrScores').hidden ? Game.play() : this.show('scrTitle');
     if (Game.state === 'paused') return Game.togglePause();
+    if (!$('scrParty').hidden) return this.partyOver();
     if (!$('scrEnd').hidden) this.again();
   },
 };
@@ -648,6 +731,7 @@ onTap('btnBack', () => UI.show('scrTitle'));
 onTap('btnPause', () => Game.togglePause());
 onTap('btnResume', () => Game.togglePause());
 onTap('btnQuit', () => Game.toTitle());
+onTap('scrParty', () => UI.partyOver()); // a tap anywhere
 onTap('btnSave', () => UI.save());
 onTap('btnAgain', () => UI.again());
 onTap('btnMenu', () => { UI.save(); Game.toTitle(); });

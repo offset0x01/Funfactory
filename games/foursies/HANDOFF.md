@@ -20,6 +20,7 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 - 2026-12-24: a game that works like the newspaper puzzle "Connections": pick four of the tiles, guess, and sort all 16 words into their groups. Start with practice puzzles.
 - 2026-12-24: the finished puzzle, with its overall theme, is the reward, so no extra message is needed.
 - 2026-12-24: add a themed puzzle that first shows at midnight US Eastern on 2026-12-25.
+- 2026-12-24 (second build): mix the group styles in the themed puzzle (categories, fill in the blank, wordplay). When it is solved, show a spinning chess piece decorated like a Christmas tree and "Christmas puzzle win!", then the normal finished-puzzle screen.
 
 ## Decisions
 
@@ -28,6 +29,8 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 | Own name, colors and puzzles | The rules of a game are free to use, but the newspaper's puzzles, name and look are its own work, and this site is public. Every puzzle here was written for this game. |
 | Losing shows the answers | Same as the original. |
 | Results screen shows all four finished groups | The solved puzzle is the point of the game. |
+| The party runs 9 seconds, and any tap or Enter skips it | It must always lead to the finished puzzle. |
+| The king is drawn with the same plain WebGL triangles, painted far to near | One small shape doesn't need a 3D library. |
 | Pausing hides the words | Pausing would otherwise be free thinking time. |
 | Words are HTML buttons over a WebGL backdrop | Sharp text at every size, and screen readers can read it. WebGL draws the drifting tiles and confetti. |
 | Score: 100 a group, plus on a win 50 per unused mistake and up to 300 for speed | Gives the high score table some spread. There is no time limit. |
@@ -46,6 +49,7 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 
 - **New puzzle:** add a block at the **end** of `PUZZLES`, easiest group first. Never reorder them: solved marks are saved by number. Check that only one sorting works. The test catches repeats, missing words and words that don't fit.
 - **Open a puzzle on a date:** add it to `OPENS`. It is hidden until then, and Play offers it first until it is solved. It uses the device's clock, and the words can be read in the page's code, so this is a surprise, not a lock.
+- **Party when a puzzle is solved:** add it to `PARTIES` with the words to show. The spinning king is `KING` (its outline), `BAUBLES` and `drawParty()`. With "reduce motion" on, it holds still.
 - **Feel:** the numbers in `CFG`.
 
 ## Testing
@@ -66,10 +70,12 @@ python3 test-harness/harness/run_tests.py all games/foursies/index.html
 | Date | What was built | Expected | Actual |
 | --- | --- | --- | --- |
 | 2026-12-24 | First version: 13 puzzles, one opening on a date, tests | about 20 minutes | about 45 minutes (mostly tests that checked the board before it had redrawn, and one stalled upload) |
+| 2026-12-24 | Themed puzzle reworked; spinning Christmas king party. Saved bot run still wins. | about 20 minutes | about 10 minutes |
 
 ## Sources and credits
 
 - **Rules research:** https://en.wikipedia.org/wiki/Connections_(2023_video_game) and https://www.tomsguide.com/how-to/how-to-play-nyt-connections. Rules only; no puzzles, names or art were used.
+- **Music:** the first line of "Jingle Bells" (James Lord Pierpont, 1857, public domain), played with synthesized notes.
 - All puzzles, drawing, icons and sounds were made for this game. Built on the starter in `templates/game/`.
 
 ## Open items

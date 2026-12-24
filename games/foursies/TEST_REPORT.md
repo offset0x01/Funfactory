@@ -1,6 +1,6 @@
 # Test report: Foursies
 
-Run at 2026-12-24 16:01:56 · seed 1
+Run at 2026-12-24 16:54:49 · seed 1
 
 ## Smoke tests
 
@@ -37,9 +37,9 @@ Run at 2026-12-24 16:01:56 · seed 1
 | PASS | unknown action is rejected |  |
 | PASS | observe() gives text | 203 chars |
 | PASS | same seed + same inputs = same run | run A 0/0.056 vs B 0/0.056 |
-| PASS | full-length run simulates in < 5 s | 0.04 s for 18000 steps |
+| PASS | full-length run simulates in < 5 s | 0.05 s for 18000 steps |
 | PASS | real keyboard works (right) | idle player {'x': 0, 'y': 0, 'picked': 0} vs keys {'x': 1, 'y': 0, 'picked': 0} |
-| PASS | game screen is drawn (not blank) | pixel std 90.8, ~758 colors |
+| PASS | game screen is drawn (not blank) | pixel std 90.4, ~840 colors |
 | PASS | no console errors while playing |  |
 | PASS | P pauses and resumes | nothing may change while paused, and the smoke action must work again after the second P |
 | PASS | page never scrolls | page is 0 px too wide, 0 px too tall |
@@ -47,7 +47,7 @@ Run at 2026-12-24 16:01:56 · seed 1
 | PASS | storage keys start with the folder name | 1 key(s) checked |
 | PASS | no network requests |  |
 | PASS | title screen has a High scores button | no 'High scores' text on the title screen |
-| PASS | phone touch screen: loads, draws, no scroll | pixel std 87.4, ~971 colors; overflow [0, 0] |
+| PASS | phone touch screen: loads, draws, no scroll | pixel std 87.3, ~961 colors; overflow [0, 0] |
 | PASS | title screen shows the bot's best | set window.BOT_SCORES and the number did not appear |
 
 ## Bots
