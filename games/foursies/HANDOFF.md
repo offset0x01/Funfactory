@@ -2,7 +2,7 @@
 
 A word-sorting puzzle: 16 words, four hidden groups of four, four mistakes allowed. Read this before changing anything.
 
-**Status (2026-12-24):** first version, tested in a headless browser at phone, tablet and laptop sizes. 13 puzzles; number 13 opens on a date. Not yet tried on a real iPhone or iPad.
+**Status (2026-12-26):** a new puzzle every day from 2026-12-26 through 2027-12-31 (371 of them), plus 13 starters. Tested in a headless browser at phone, tablet and laptop sizes. Not yet tried on a real iPhone or iPad.
 
 ## Files
 
@@ -11,6 +11,10 @@ A word-sorting puzzle: 16 words, four hidden groups of four, four mistakes allow
 | `index.html` | The whole game. |
 | `test_game.py` | This game's own browser test (puzzles, rules, screens, whether words fit small screens). |
 | `TEST_REPORT.md`, `bot-scores.json`, `bot-best-run.json` | Written by the harness `all` run. Don't edit by hand. |
+| `tools/groups.txt` | The bank of about 890 groups the daily puzzles are built from. |
+| `tools/holidays.txt` | 12 hand-written puzzles for special days. |
+| `tools/daily.txt` | Every daily puzzle by date. **This is the one to edit.** |
+| `tools/make_puzzles.py` | Builds and checks the daily puzzles and writes them into the game. |
 | `manifest.webmanifest`, `sw.js`, icons | Add to Home Screen, full screen and offline play. |
 
 Live: https://offset0x01.github.io/Funfactory/games/foursies/
@@ -21,12 +25,16 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 - 2026-12-24: the finished puzzle, with its overall theme, is the reward, so no extra message is needed.
 - 2026-12-24: add a themed puzzle that first shows at midnight US Eastern on 2026-12-25.
 - 2026-12-24 (second build): mix the group styles in the themed puzzle (categories, fill in the blank, wordplay). When it is solved, show a spinning chess piece decorated like a Christmas tree and "Christmas puzzle win!", then the normal finished-puzzle screen.
+- 2026-12-26: puzzles through the end of 2027, in the style of the newspaper puzzle but never copied from it.
 
 ## Decisions
 
 | Decision | Why |
 | --- | --- |
 | Own name, colors and puzzles | The rules of a game are free to use, but the newspaper's puzzles, name and look are its own work, and this site is public. Every puzzle here was written for this game. |
+| One new puzzle a day, opening at midnight on the player's own clock | Same rhythm as the original. Missed days stay playable under Past puzzles. |
+| Every daily puzzle has one solution, checked by a solver, and was read by the builder | `groups.txt` lists extra words that also fit each group, so overlaps are traps and not mistakes. 361 of the 371 have a word that fits two groups. |
+| Groups come back after at least 60 days with different words; words after at least 12 days | Keeps a year of puzzles fresh. |
 | Losing shows the answers | Same as the original. |
 | Results screen shows all four finished groups | The solved puzzle is the point of the game. |
 | The party runs 9 seconds, and any tap or Enter skips it | It must always lead to the finished puzzle. |
@@ -38,7 +46,7 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 
 ## Architecture
 
-`index.html`, in order: CONFIG, PUZZLES (and OPENS), random numbers, saved data, sound, input, the game, drawing, screens and board, full screen, main loop, test hook.
+`index.html`, in order: CONFIG, PUZZLES (starters, then DAILY), random numbers, saved data, sound, input, the game, drawing, screens and board, full screen, main loop, test hook.
 
 - Taps, keys and the bots all add to `Input.moves`; `Game.update` takes them out in order.
 - `UI.sync()` runs every frame but only rebuilds the board when the tiles move.
@@ -47,8 +55,11 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 
 ## Common changes
 
-- **New puzzle:** add a block at the **end** of `PUZZLES`, easiest group first. Never reorder them: solved marks are saved by number. Check that only one sorting works. The test catches repeats, missing words and words that don't fit.
-- **Open a puzzle on a date:** add it to `OPENS`. It is hidden until then, and Play offers it first until it is solved. It uses the device's clock, and the words can be read in the page's code, so this is a surprise, not a lock.
+- **Fix or change a daily puzzle:** edit `tools/daily.txt`, then run `python3 games/foursies/tools/make_puzzles.py --keep --write`. It stops if a puzzle has a problem.
+- **Someone finds a second solution:** add the missing word after the `|` of that group in `tools/groups.txt`, then run `make_puzzles.py --fix --write`. Only the puzzles with a problem are replaced.
+- **More days (2028):** move `LAST` in `make_puzzles.py`, add groups to `groups.txt`, and run `--fix --write` (missing days count as problems). Never run plain `--write` now that people have played: it rebuilds every day.
+- **Never reorder puzzles:** solved marks are saved by place in the list.
+- **The words can be read in the page's code**, so a future puzzle is a surprise, not a secret.
 - **Party when a puzzle is solved:** add it to `PARTIES` with the words to show. The spinning king is `KING` (its outline), `BAUBLES` and `drawParty()`. With "reduce motion" on, it holds still.
 - **Feel:** the numbers in `CFG`.
 
@@ -61,7 +72,7 @@ python3 test-harness/harness/run_tests.py all games/foursies/index.html
 ```
 
 - `progress`: groups found, plus how many picked words share a group. Only the harness sees it; `observe()` never gives it away. `maxSteps` is 5 minutes, `stallSeconds` 30 (a puzzle is slow).
-- The hook's seed picks the puzzle: seed 1 is puzzle 1. It ignores dates.
+- The hook's seed picks the puzzle: seed 1 is puzzle 1. It ignores dates, and the bots play starter 1.
 - **Bot scores:** start 0, middle 0, best 866 (won, no mistakes, third pass, no extra flags).
 - **Timing:** nothing in the game depends on quick reactions.
 
@@ -71,6 +82,7 @@ python3 test-harness/harness/run_tests.py all games/foursies/index.html
 | --- | --- | --- | --- |
 | 2026-12-24 | First version: 13 puzzles, one opening on a date, tests | about 20 minutes | about 45 minutes (mostly tests that checked the board before it had redrawn, and one stalled upload) |
 | 2026-12-24 | Themed puzzle reworked; spinning Christmas king party. Saved bot run still wins. | about 20 minutes | about 10 minutes |
+| 2026-12-26 | 371 daily puzzles, builder and checker, calendar of past puzzles. | about 45 minutes | about 26 minutes |
 
 ## Sources and credits
 
@@ -81,4 +93,6 @@ python3 test-harness/harness/run_tests.py all games/foursies/index.html
 ## Open items
 
 - Try it on a real iPhone and iPad.
-- Ideas: a hint button; a new puzzle every day; a puzzle maker.
+- Daily puzzles run out after 2027-12-31.
+- The puzzles weren't compared with the newspaper's archive. They were written from scratch, but common ideas (planets, words that sound like letters) are bound to turn up in both.
+- Ideas: a hint button; a streak counter; sharing the colored squares.

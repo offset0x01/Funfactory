@@ -65,20 +65,37 @@ with GameSession(str(GAME)) as g:
     check(js("puzzleProblem([['A','1','2','3','4'],['B','1','6','7','8'],['C','9','10','11','12'],['D','13','14','15','16']])") != "", "a repeated word is caught")
     check(js("puzzleProblem([['A','1','2','3']])") != "", "a puzzle with missing words is caught")
 
-    # ---------- the puzzle that opens on a date ----------
-    # Set only the page's clock, one second before and exactly at midnight US Eastern.
+    # ---------- one puzzle a day ----------
+    # Set only the page's clock, then look at the title screen.
     def title_at(when):
         pg.clock.set_fixed_time(when)
         js("__game.Game.toTitle()")
-        return pg.locator("#picker button").count(), pg.inner_text("#btnPlay")
+        return pg.inner_text("#btnPlay"), js("today()"), js("PUZZLES.filter((_, i) => isOpen(i)).length")
 
-    before, after = title_at("2026-12-24T23:59:59-05:00"), title_at("2026-12-25T00:00:00-05:00")
-    check(before == (12, "Play puzzle 1"), f"a second before it opens, the dated puzzle isn't shown ({before})")
-    check(after == (13, "Play the new puzzle!"), f"at midnight Eastern it appears and Play offers it ({after})")
-    pg.click("#btnPlay")
-    check(js(S + "number") == 12, "Play goes straight to the new puzzle")
-    pg.wait_for_timeout(100)
-    pg.screenshot(path=str(SHOTS / "dated-play.png"))
+    TODAY = "Play today's puzzle"
+    first = js("STARTERS.length")
+    check(js("PUZZLES.length") == first + 371, "there is a daily puzzle for all 371 days")
+    check(title_at("2026-12-26T23:59:59") == (TODAY, first, first + 1), "the first day opens one daily puzzle")
+    check(title_at("2026-12-27T00:00:00") == (TODAY, first + 1, first + 2), "the next one opens at midnight")
+    check(js("[0, 40, 100, 200, 315, 370].every(n => dayOf(dateOf(STARTERS.length + n)) === n)"), "days still line up after the summer clock changes")
+    check(js("nameOf(STARTERS.length + 370)") == "Dec 31, 2027" and js("nameOf(STARTERS.length + dayOf(new Date(2027, 6, 4)))") == "Jul 4, 2027", "the last puzzle is for December 31, 2027")
+    check("Founding Fathers" in js("JSON.stringify(PUZZLES[STARTERS.length + dayOf(new Date(2027, 6, 4))])"), "holiday puzzles land on their holidays")
+    title_at("2028-01-05T09:00:00")
+    check(pg.inner_text("#btnPlay") == "Play Dec 31, 2027", "after the last day, the game still works")
+    title_at("2027-03-15T09:00:00")
+    pg.click("#btnPast")
+    check(pg.inner_text("#monthName") == "March 2027" and pg.locator("#calendar button:enabled").count() == 15 and pg.is_disabled("#btnLater"), "the calendar opens this month and locks later days")
+    for _ in range(3):
+        pg.click("#btnEarlier")
+    check(pg.inner_text("#monthName") == "December 2026" and pg.locator("#calendar button").count() == 6 and pg.is_disabled("#btnEarlier"), "the calendar goes back to the first day")
+    pg.locator("#calendar button").nth(1).click()
+    check(js(S + "number") == first + 1 and js(S + "state") == "play", "a past day can be played")
+
+    # ---------- the party puzzle ----------
+    js("__game.Game.toTitle()")
+    pg.click("#btnPast")
+    pg.locator("#starters button").nth(12).click()
+    settle(pg)
     for group in range(4):
         tap_words(pg, [(group, 4)])
         guess(pg)
@@ -91,16 +108,16 @@ with GameSession(str(GAME)) as g:
     check("END WITH A CHESS PIECE" in pg.inner_text("#endBoard").upper() and pg.is_hidden("#scrParty"), "the party ends by itself and shows the finished puzzle")
     pg.screenshot(path=str(SHOTS / "dated-end.png"))
     pg.click("#btnMenu")
-    check(pg.inner_text("#btnPlay") == "Play puzzle 1", "once it's solved, Play goes back to the other puzzles")
+    pg.click("#btnPast")
+    check(pg.locator("#starters .done").count() == 1, "a solved puzzle is marked")
     pg.evaluate("localStorage.clear()")
     g.open()
     pg = g.page
     js = pg.evaluate
-    pg.clock.set_fixed_time("2026-12-01T12:00:00-05:00")
+    pg.clock.set_fixed_time("2026-12-26T12:00:00")
     js("__game.Game.toTitle()")
 
     # ---------- starting ----------
-    check(pg.locator("#picker button").count() == 12, "the title screen lists every open puzzle")
     pg.keyboard.press("Enter")
     settle(pg)
     check(js(S + "state") == "play" and pg.locator(".tile").count() == 16, "Enter starts a game with 16 tiles")
@@ -155,7 +172,7 @@ with GameSession(str(GAME)) as g:
     saved = js("JSON.parse(localStorage.getItem('foursies.scores'))")
     check(bool(saved) and saved[0]["initials"] == "PQ" and js(S + "state") == "won", f"initials save the score and don't start a new game ({saved})")
     pg.click("#btnMenu")
-    check(pg.locator("#picker .done").count() == 1 and "2" in pg.inner_text("#btnPlay"), "the solved puzzle is marked, and Play goes to the next one")
+    check("You solved today" in pg.inner_text("#titleToday") and pg.inner_text("#btnPlay") == "Play Starter 1", "solving today's puzzle says so, and Play offers another")
 
     check(js("!PARTIES[0]"), "ordinary puzzles have no party")
 
@@ -177,7 +194,9 @@ with GameSession(str(GAME)) as g:
     # ---------- losing ----------
     pg.wait_for_selector("#scrEnd:not([hidden])")
     pg.click("#btnMenu")
-    pg.locator("#picker button").nth(4).click()
+    pg.click("#btnPast")
+    pg.locator("#starters button").nth(4).click()
+    settle(pg)
     for other in ((0, 3, 1, 1), (0, 3, 2, 1), (0, 3, 3, 1), (0, 2, 1, 2)):
         tap_words(pg, [(other[0], other[1]), (other[2], other[3])])
         guess(pg)
@@ -203,11 +222,9 @@ with GameSession(str(GAME)) as g:
         pg.touchscreen.tap(size[0] / 2, size[1] / 2)
         check(pg.is_visible("#scrEnd") and pg.is_visible("#endBoard"), f"{name}: a tap anywhere skips to the finished puzzle")
         pg.evaluate("() => { __game.UI.pending = null; __game.Game.toTitle(); localStorage.clear(); }")
-        bad = []
-        for n in range(pg.evaluate("__game.PUZZLES.length")):
-            pg.evaluate("n => __game.Game.play(n)", n)
-            settle(pg)
-            bad += pg.evaluate(FIT)
+        bad = pg.evaluate("""() => { const fit = %s, bad = [];
+          for (let n = 0; n < PUZZLES.length; n++) { __game.Game.play(n); __game.UI.sync(); bad.push(...fit().map(b => n + ': ' + b)); }
+          return bad; }""" % FIT)
         check(not bad, f"{name}: every word in every puzzle fits its tile {bad[:4]}")
         pg.evaluate("__game.Game.play(1)")
         settle(pg)
@@ -227,6 +244,10 @@ with GameSession(str(GAME)) as g:
         pg.evaluate("() => { __game.UI.pending = null; __game.Game.toTitle(); }")
         pg.wait_for_timeout(100)
         pg.screenshot(path=str(SHOTS / f"{slug}-title.png"))
+        pg.evaluate("__game.UI.openPast()")
+        pg.wait_for_timeout(50)
+        check(pg.evaluate("[...document.querySelectorAll('#scrPast button')].every(b => b.getBoundingClientRect().right <= innerWidth && b.clientHeight >= 40)"), f"{name}: the calendar fits")
+        pg.screenshot(path=str(SHOTS / f"{slug}-past.png"))
 
 print("\nRESULT:", "ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)
