@@ -12,7 +12,7 @@ What makes a puzzle fair here:
   - No fifth group from the bank has 4 or more of its words on the board.
 What makes it fun: words that also fit another group on the board, and 3 words that hint at a group that isn't there.
 The same input always gives the same puzzles. Rebuilding changes puzzles people may have already played, so after
-release, edit daily.txt by hand (or add dates at the end) and use --keep instead.
+release, days up to tomorrow are locked. Still, edit daily.txt by hand (or add dates at the end) and use --keep instead.
 """
 import collections
 import datetime as dt
@@ -23,6 +23,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIRST, LAST = dt.date(2026, 12, 26), dt.date(2027, 12, 31)
+LOCKED = str(dt.date.today() + dt.timedelta(1))   # people have played these days (tomorrow too, for time zones): never change them
 CATEGORY_GAP, WORD_GAP, WORD_USES = 60, 12, 5   # days before a group or a word comes back; most uses of one word
 REFILL = 120   # days before a group that has used all its words may use them again, mixed differently
 PATTERNS = ["SCCF", "SCCW", "SCFW", "SCCF", "SSCF", "CCCF", "CCFW", "SCCF", "SSCW", "CCCW"]
@@ -215,12 +216,16 @@ def check(days, groups):
             index[w].append(i)
     problems, want, traps, boards = [], FIRST, 0, set()
     for day, puzzle in days.items():
+        played = day <= LOCKED
         if day != str(want):
             problems.append(f"{day}: expected {want}")
         want += dt.timedelta(1)
         words = [w for g in puzzle for w in g[1:]]
         if len(puzzle) != 4 or len(words) != 16 or len(set(words)) != 16:
             problems.append(f"{day}: not 4 groups of 4 different words")
+            continue
+        if played:
+            boards.add(tuple(sorted(words)))
             continue
         if any(max(map(len, w.replace("-", " ").split())) > 10 for w in words):
             problems.append(f"{day}: a word is too long for its tile")
@@ -252,7 +257,8 @@ if __name__ == "__main__":
             print("Replacing", *sorted(bad))
             days = build(groups, HOLIDAYS, {d: p for d, p in days.items() if d not in bad})
     else:
-        days = build(groups, HOLIDAYS)
+        old = load_days(HERE / "daily.txt") if (HERE / "daily.txt").exists() else {}
+        days = build(groups, HOLIDAYS, {d: p for d, p in old.items() if d <= LOCKED})
     problems = check(days, groups)
     print("\n".join(problems))
     if problems:

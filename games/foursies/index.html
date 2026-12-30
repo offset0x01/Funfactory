@@ -52,7 +52,7 @@ button:disabled { opacity: .45; cursor: default; }
   display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
 .group.pop { animation: pop .45s; }
 .group b { text-transform: uppercase; }
-.group small { font-size: 14px; }
+.group small { font-size: 14px; } .group u { font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .group .pips { letter-spacing: 2px; }
 .c0 { background: var(--g0); } .c1 { background: var(--g1); } .c2 { background: var(--g2); } .c3 { background: var(--g3); }
 #tools { grid-area: tools; display: flex; gap: 10px; justify-content: center; }
@@ -185,11 +185,11 @@ tr.new td { color: var(--good); font-weight: 700; }
 
 <!-- The build number, written by stamp_build.py right before publishing. -->
 <!-- BUILD-START -->
-<script>window.GAME_BUILD = "2026.12.26-2041";</script>
+<script>window.GAME_BUILD = "2026.12.29-2259";</script>
 <!-- BUILD-END -->
 <!-- The test harness writes the bots' scores between these two markers. Keep them before the main script. -->
 <!-- BOT-SCORES-START -->
-<script>window.BOT_SCORES = {"game":"Foursies","bots":{"evolutionary":{"label":"Evolution Bot","start":0,"mid":0,"best":866,"won":true,"passes":[0,0,866]}},"updated":"2026-12-27T01:41:08Z","champion":{"bot":"evolutionary","label":"Evolution Bot","score":866,"won":true}};</script>
+<script>window.BOT_SCORES = {"game":"Foursies","bots":{"evolutionary":{"label":"Evolution Bot","start":0,"mid":0,"best":866,"won":true,"passes":[0,0,866]}},"updated":"2026-12-30T03:58:07Z","champion":{"bot":"evolutionary","label":"Evolution Bot","score":866,"won":true}};</script>
 <!-- BOT-SCORES-END -->
 
 <script>
@@ -298,7 +298,7 @@ const DAILY = [
   ["Job|WORK|DUTY|TASK|CAREER", "Things you do online|LOG IN|POST|STREAM|SURF", "___book|HAND|FACE|POCKET|STORY", "Body parts used as verbs|FOOT|SHOULDER|EYE|HEAD"],
   ["Calm|PEACEFUL|COOL|MELLOW|TRANQUIL", "Fruit|PEACH|PEAR|CHERRY|MANGO", "___pie|SHEPHERD'S|HUMBLE|COW|AMERICAN", "Hidden foods|PRICE|SHAMPOO|UNICORN|MAGPIE"],
   ["Poke|ELBOW|STAB|PRICK|PROD", "Body joints|KNUCKLE|WRIST|HIP|JAW", "Parts of the hand|PALM|NAIL|PINKY|CUTICLE", "___ tree|SHOE|PINE|CHRISTMAS|MAPLE"],
-  ["Things made with milk|ICE CREAM|CHEESE|BUTTER|WHEY", "Things that melt|CHOCOLATE|GLACIER|POPSICLE|CRAYON", "___ bear|YOGI|PADDINGTON|CARE|GUMMY", "Hidden drinks|SCALE|STEAK|TEACHER|FEMALE"],
+  ["In space|GALAXY|MOON|STAR|PLANET", "Things that glow|NEON SIGN|LAVA|LAMP|NIGHT-LIGHT", "Things with arms|OCTOPUS|RECORD PLAYER|SOFA|CHAIR", "Start with a month's short name|NOVEL|AUGMENT|MARBLE|DECIDE"],
   ["Slang for money|GREEN|DOUGH|BREAD|CHEDDAR", "Cheese|BRIE|SWISS|GOUDA|MOZZARELLA", "Things that rise|BALLOON|STEAM|ELEVATOR|TIDE", "___finger|INDEX|LADY|GOLD|FORE"],
   ["Gather|MEET|RALLY|MUSTER|HUDDLE", "Contest|GAME|SHOWDOWN|RACE|MATCH", "Things you tie|TONGUE|BOW|APRON|RIBBON", "___ tie|CLIP-ON|HAIR|ZIP|RAILROAD"],
   ["Golf words|EAGLE|TEE|CADDIE|PUTT", "Tops|POLO|TANK|BLOUSE|SWEATER", "Birds|CARDINAL|PIGEON|BLUE JAY|CROW", "___shirt|HAWAIIAN|T|STUFFED|SWEAT"],
@@ -311,7 +311,7 @@ const DAILY = [
   ["Burger toppings|PICKLE|ONION|TOMATO|LETTUCE", "Salad ingredients|ARUGULA|CROUTON|DRESSING|OLIVE", "Things that are green|BROCCOLI|GRASS|LEPRECHAUN|CACTUS", "Hidden boys' names|PIANO|HIJACK|PROBLEM|BOTTOM"],
   ["Scare|ALARM|STARTLE|TERRIFY|RATTLE", "Clocks and timers|SUNDIAL|WATCH|ATOMIC|STOPWATCH", "Things with hands|PERSON|MONKEY|CLOCK|STATUE", "Hidden space things|HEARTH|MARSUPIAL|CUSTARD|MUSTARD"],
   ["Neat|SPRUCE|SPICK|SPIFFY|ORDERLY", "Trees|OAK|ELM|MAPLE|WILLOW", "Sweet things|NECTAR|MOLASSES|HONEY|CANDY", "___ street|ONE-WAY|WALL|TWO-WAY|BAKER"],
-  ["Colors|RED|PINK|BROWN|ORANGE", "Things with branches|MILITARY|FAMILY TREE|BANK|GOVERNMENT", "___bow|CROSS|OX|RAIN|COMPOUND", "Start with a do-re-mi note|DONUT|FABLE|MIDDLE|TIGER"],
+  ["Leave|TAKE OFF|HEAD OUT|SCRAM|SKEDADDLE", "Things with stripes|ZEBRA|SKUNK|TIGER|REFEREE", "Black and white things|CROSSWORD|SOCCER BALL|PIANO KEYS|PANDA", "___flower|MAY|WILD|SAF|CONE"],
   ["Things with teeth|ZIPPER|GEAR|CROCODILE|SAW", "In a toolbox|TAPE MEASURE|NAIL|HAMMER|SANDPAPER", "Sewing kit|PIN|SCISSORS|BUTTON|BOBBIN", "___head|SLEEPY|ARROW|BLOCK|METAL"],
   ["Things you peel|WALLPAPER|EGG|BANANA|POTATO", "Things you serve|DINNER|DETENTION|TENNIS BALL|NOTICE", "State capitals|DENVER|ALBANY|PHOENIX|SALEM", "Hidden buildings and rooms|GARDEN|SMASHED|CHALLENGE|DORMANT"],
   ["Sticky situation|SPOT|CORNER|HOT WATER|JAM", "Notice|SPY|NOTE|PERCEIVE|DETECT", "Spread on toast|JELLY|MARMALADE|BUTTER|PEANUT BUTTER", "___ball|GUM|EYE|FOOT|MEAT"],
@@ -345,7 +345,7 @@ const DAILY = [
   ["Stay up in the air|FLY|FLOAT|SOAR|HANG", "Slang for great|FIRE|SICK|RAD|WICKED", "Drinks|WATER|MILK|SMOOTHIE|COCOA", "___bug|DOODLE|JUNE|LADY|JITTER"],
   ["In \"Peter Pan\"|HOOK|LOST BOYS|WENDY|TINKER BELL", "Reptiles|LIZARD|CROCODILE|SNAKE|TORTOISE", "Things with scales|DRAGON|MAP|MERMAID|FISH", "___ boat|STEAM|LIFE|TUG|LOVE"],
   ["Shapes|TRIANGLE|SQUARE|RECTANGLE|DIAMOND", "Math operations|REDUCE|ADD|MULTIPLY|SUBTRACT", "Things that ring|EARS|SCHOOL BELL|PHONE|DOORBELL", "Hidden colors|SLIME|STAND|PROSE|BORED"],
-  ["Things with bridges|VIOLIN|STARSHIP|GUITAR|NOSE", "Parts of the face|CHIN|EYEBROW|JAW|MOUTH", "Instruments|FLUTE|SAXOPHONE|PIANO|TRUMPET", "Hidden ways to say hello or goodbye|SCHOLAR|THEY|YOGURT|WHISPER"],
+  ["Drink|GULP|GUZZLE|SWALLOW|SLURP", "Eat quickly|SCARF|WOLF|INHALE|SCOFF", "Things that go around your neck|BANDANNA|LEI|MEDAL|LANYARD", "___pack|BATTERY|EXPANSION|SIX|RAT"],
   ["Bother|ANNOY|BADGER|NEEDLE|NAG", "Nocturnal animals|BAT|HEDGEHOG|SKUNK|OPOSSUM", "___point|PIN|BOILING|CHECK|POWER", "Silent W|SWORD|WRITE|WRECK|WRAP"],
   ["In a lunch box|SANDWICH|BROWN BAG|ICE PACK|THERMOS", "Famous painters|VAN GOGH|O'KEEFFE|DA VINCI|MONET", "Things with a crust|BREAD|PIZZA|EARTH|PIE", "___ pan|CAKE|MUFFIN|BED|OIL"],
   ["Clean|DUST|WASH|RINSE|SWEEP", "Laundry steps|DRY|SOAK|IRON|FOLD", "___ storm|BARN|SNOW|SAND|WIND", "Words with no A, E, I, O or U|HYMN|LYNX|SKY|RHYTHM"],
@@ -374,7 +374,7 @@ const DAILY = [
   ["Art supplies|MARKER|CANVAS|PAINT|PALETTE", "Fabrics|DENIM|VELVET|FLANNEL|WOOL", "Things with a cap|BOTTLE|MUSHROOM|PEN|JOCKEY", "___brush|WIRE|SAGE|TOILET|UNDER"],
   ["Fix|REPAIR|DOCTOR|MEND|PATCH", "Things with needles|COMPASS|RECORD PLAYER|CACTUS|PORCUPINE", "Inventions|WHEEL|STEAM ENGINE|TELEGRAPH|AIRPLANE", "___ truck|FOOD|GARBAGE|MONSTER|DELIVERY"],
   ["Units of time|HOUR|MINUTE|SECOND|YEAR", "Things with springs|DESERT OASIS|SLINKY|STAPLER|TRAMPOLINE", "___hand|FIRST|FREE|HELPING|FARM", "Made only of music-note letters|CAGE|FACE|CABBAGE|EGG"],
-  ["Things with stripes|TIGER|REFEREE|ZEBRA|SKUNK", "Things with layers|LASAGNA|ATMOSPHERE|SEDIMENT|PARFAIT", "___ glasses|READING|HEART-SHAPED|SUN|FIELD", "Start with a do-re-mi note|SOLAR|SOLDIER|LADDER|MIRROR"],
+  ["Cleaning supplies|BUCKET|VACUUM|MOP|SPONGE", "Teas|GREEN|CHAMOMILE|MATCHA|BLACK", "___ pepper|CAYENNE|RED|CHILI|JALAPENO", "Hidden money|CASHEW|DIMENSION|HYENA|NEURON"],
   ["Parts of a shirt|COLLAR|TAG|HEM|BUTTON", "For a pet dog|LEASH|SQUEAKY TOY|KENNEL|BOWL", "Surfing words|WIPEOUT|BARREL|WAVE|SWELL", "Contain three vowels in a row|QUEUE|BEAUTIFUL|QUIET|GORGEOUS"],
   ["April Fools' Day|HOAX|TRICK|PRANK|GAG", "From the joke shop|WHOOPEE CUSHION|FAKE MUSTACHE|JOY BUZZER|RUBBER CHICKEN", "Silly person|GOOF|CLOWN|GOOSE|JOKER", "Not what their names say|STARFISH|JELLYFISH|KOALA BEAR|PEANUT"],
   ["Things in your mouth|TOOTH|GUMS|TASTE BUD|RETAINER", "Things with roots|SQUARE|CARROT|HAIR|TREE", "Dances|TANGO|POLKA|DISCO|WALTZ", "Sound like animals|BORE|FLEE|WAIL|BARE"],
@@ -406,13 +406,13 @@ const DAILY = [
   ["Sandwiches|CLUB|HERO|BLT|GYRO", "Golf words|TEE|BOGEY|EAGLE|PUTT", "___man|ICE|FISHER|SUPER|SPIDER", "Sound like letters|BEE|EYE|WHY|SEA"],
   ["Hot|BAKING|BOILING|ROASTING|TROPICAL", "Soda|CHERRY|ORANGE|CREAM|ROOT BEER", "___ tree|DECISION|PALM|FAMILY|APPLE", "Take away the first letter to get a food|COAT|SCORN|PRICE|GOAT"],
   ["Smart person|BRAIN|GENIUS|ACE|WHIZ", "Expert|HOTSHOT|GURU|MASTER|PRO", "Organs|HEART|PANCREAS|SKIN|KIDNEY", "Start with a food|FIGURE|PIECE|BUNK|HAMMER"],
-  ["Martial arts|JUDO|KUNG FU|CAPOEIRA|JUJITSU", "Olympic sports|DIVING|SWIMMING|ARCHERY|ROWING", "___board|SCORE|KEY|CUP|SKATE", "Hidden sports|TROWEL|APOLOGY|GROWTH|CROWD"],
+  ["Ways to say yes|SURE|OF COURSE|OKAY|TOTALLY", "Things made with milk|ICE CREAM|BUTTER|YOGURT|CHEESE", "Things that melt|CHOCOLATE|SNOWMAN|CRAYON|POPSICLE", "___ egg|GOLDEN|BAD|SCRAMBLED|EASTER"],
   ["Find|TRACE|SPOT|DETECT|LOCATE", "Small amount|PINCH|HINT|SPECK|DASH", "Kitchen measurements|LITER|OUNCE|TEASPOON|TABLESPOON", "___light|CANDLE|STAR|SUN|DAY"],
   ["Path|LANE|ROUTE|TRACK|WAY", "Things you change|OIL|LIGHT BULB|MIND|SUBJECT", "___ star|POP|MOVIE|DEATH|ROCK", "Typed with only the top row of keys|TROT|REPORT|PUPPET|ROOT"],
   ["Punctuation|QUESTION MARK|COMMA|ELLIPSIS|COLON", "Animals with spots|LEOPARD|LADYBUG|HYENA|GIRAFFE", "___ saw|BAND|BUZZ|HACK|RIP", "Hidden family|MOMENT|BROCCOLI|SKEDADDLE|OASIS"],
   ["Eat quickly|SCARF|DEVOUR|WOLF|SCOFF", "Drink|GULP|SWALLOW|SWIG|SLURP", "For cold weather|SWEATER|THERMALS|PARKA|BEANIE", "___ dress|EVENING|WEDDING|COCKTAIL|PROM"],
   ["Months|JUNE|JULY|MARCH|OCTOBER", "Signs of spring|BASEBALL|BUTTERFLY|TULIPS|ROBIN", "Things you throw|TANTRUM|FRISBEE|BOOMERANG|DART", "Hidden bugs|SMOTHER|GIANT|PLANT|STICKER"],
-  ["People with uniforms|PILOT|NURSE|SOLDIER|MAIL CARRIER", "Jobs|DOCTOR|FARMER|DENTIST|PLUMBER", "___ pepper|CAYENNE|BELL|GREEN|SERGEANT", "Hidden money|CASHEW|DIMENSION|NEURON|WONDER"],
+  ["Things to read|NEWSPAPER|MAGAZINE|COMIC|TEXTBOOK", "Black and white things|SKUNK|ZEBRA|PENGUIN|CHESSBOARD", "Animals with stripes|CLOWNFISH|OKAPI|TIGER|CHIPMUNK", "___bread|WHITE|CORN|GARLIC|FRENCH"],
   ["Mexican food|TAMALE|NACHO|ENCHILADA|TOSTADA", "Things made from corn|TORTILLA|POPCORN|GRITS|HOMINY", "___ cheese|STRING|SAY|COTTAGE|AMERICAN", "Hidden girls' names|SEVEN|ISSUE|DISMAY|ENJOYED"],
   ["Spin|TWIRL|SWIVEL|TURN|REEL", "Chairs|ROCKER|RECLINER|THRONE|FOLDING", "Dance moves|SPRINKLER|DIP|TWIST|SPLITS", "___head|EGG|OVER|RED|BUBBLE"],
   ["Show-off|HAM|HOT DOG|PEACOCK|BIG MOUTH", "Campfire things|GHOST STORY|S'MORE|LOG|KINDLING", "Between two slices of bread|TUNA|PB AND J|TURKEY|SALAMI", "___ salad|WORD|MACARONI|COBB|SIDE"],
@@ -465,7 +465,7 @@ const DAILY = [
   ["Natural disasters|HURRICANE|TORNADO|LANDSLIDE|DROUGHT", "On a horse|MUZZLE|TAIL|FETLOCK|HOOF", "___watch|STOP|BIRD|APPLE|NIGHT", "Contain a double Z|BLIZZARD|PUZZLE|BUZZER|FUZZY"],
   ["At a bank|SAFE|PIGGY|LOAN OFFICER|ATM", "Things you crack|CODE|JOKE|KNUCKLES|EGG", "Things you break|PROMISE|SILENCE|NEWS|HABIT", "___pack|BACK|ICE|VALUE|EXPANSION"],
   ["Things with keys|PIANO|LOCKSMITH|ACCORDION|MAP", "Instruments you hit|BONGO|TRIANGLE|XYLOPHONE|DRUM", "Things with scales|LIZARD|SNAKE|BATHROOM|PIANIST", "___ stick|GLUE|FISH|CHOP|LIP"],
-  ["Trick|HOODWINK|FOOL|DECEIVE|CON", "Languages|FRENCH|SWAHILI|HINDI|GERMAN", "___bread|WHITE|SWEET|GARLIC|WHEAT", "Hidden ways to say hello or goodbye|WHISPER|YODEL|SCHOLAR|SUPER"],
+  ["Things that bounce|BALL|KANGAROO|SPRING|BAD CHECK", "Australian animals|DINGO|KOALA|WALLABY|EMU", "Things you catch|FOOTBALL|BUS|COLD|SOME Z'S", "___ field|GAR|MAGNETIC|FORCE|INFO"],
   ["Hole|CRATER|PIT|OPENING|TUNNEL", "Animal homes|BURROW|WARREN|DEN|COOP", "___moon|CRESCENT|GOODNIGHT|SAILOR|KEITH", "First names that are also verbs|FRANK|BILL|MARK|PAT"],
   ["House|HOME|DIGS|RESIDENCE|DWELLING", "Keyboard keys|ESCAPE|DELETE|SPACE|CONTROL", "Things in pairs|SHOES|SOCKS|DICE|TWINS", "Hidden clothes|INVESTOR|CAPTAIN|PATIENT|CUTIES"],
   ["Complain|BEEF|CARP|WHINE|GRUMBLE", "Argument|FALLING-OUT|RUN-IN|SPAT|ROW", "Fish|BASS|PIKE|TROUT|TUNA", "___ guitar|LEAD|TOY|RHYTHM|CLASSICAL"],
@@ -495,7 +495,7 @@ const DAILY = [
   ["Fake|BOGUS|PRETEND|SHAM|PHONY", "Aircraft|DRONE|HELICOPTER|SEAPLANE|JET", "___ boat|ROW|HOUSE|BANANA|GRAVY", "Same word, two ways to say it|CLOSE|WIND|BASS|BOW"],
   ["TV shows|NEWS|GAME SHOW|TALK SHOW|SITCOM", "Things that buzz|PHONE|FLY|RAZOR|CHAINSAW", "Things in a pocket|KEYS|CHANGE|BILLIARD BALL|KANGAROO BABY", "___paper|TISSUE|WRAPPING|TOILET|GRAPH"],
   ["Cut|SLASH|CLIP|SEVER|CARVE", "Break|SHATTER|FRACTURE|SMASH|CRUMBLE", "Punctuation|DASH|PERIOD|APOSTROPHE|HYPHEN", "___board|CHESS|SURF|CARD|BILL"],
-  ["U.S. states|KANSAS|OHIO|OREGON|MAINE", "In \"The Wizard of Oz\"|DOROTHY|TIN MAN|SCARECROW|MUNCHKIN", "Rivers|DANUBE|THAMES|RIO GRANDE|NILE", "Start with a do-re-mi note|TIGER|MIDDLE|SOLDIER|SOLAR"],
+  ["Laugh|HOWL|CACKLE|SNICKER|GIGGLE", "Dog sounds|BOW-WOW|YIP|GROWL|WOOF", "Desserts|PIE|CAKE|BROWNIE|CHEESECAKE", "___fly|BAR|POP|MAY|DRAGON"],
   ["Bright light|STROBE|FLASH|GLARE|RADIANCE", "Used by a photographer|CAMERA|TRIPOD|DARKROOM|FILM", "Phone things|VOICEMAIL|TEXT|RINGTONE|SELFIE", "___ school|OLD|PRE|HIGH|HOME"],
   ["For your hair|BRUSH|GEL|COMB|CURLER", "Art supplies|CLAY|EASEL|CHARCOAL|CRAYON", "___ nail|ROOFING|RUSTY|FAKE|ACRYLIC", "Silent B|THUMB|LIMB|DOUBT|LAMB"],
   ["Throw|CAST|LOB|PITCH|HURL", "Group of people|GANG|SQUAD|TEAM|CREW", "Tennis words|SET|ACE|BACKHAND|VOLLEY", "___ clock|SHOT|ATOMIC|TIME|GAME"],
@@ -509,7 +509,7 @@ const DAILY = [
   ["Basketball court parts|KEY|HOOP|BASELINE|NET", "Things you hold|MEETING|YOUR HORSES|THE DOOR|YOUR BREATH", "___point|EXTRA|VIEW|MATCH|DECIMAL", "Anagrams of animals|LOW|SNEAK|GOD|TOGA"],
   ["Go up|SOAR|SCALE|CLIMB|ROCKET", "Stay up in the air|GLIDE|LEVITATE|HOVER|FLUTTER", "Science tools|PETRI DISH|TELESCOPE|TEST TUBE|MAGNET", "Hidden kitchen items|RADISH|SPOTLESS|WOVEN|SLIDE"],
   ["Slow down|BRAKE|TARRY|DAWDLE|STALL", "Parts of a car|BUMPER|WINDSHIELD|ENGINE|STEERING WHEEL", "Train words|FREIGHT|CONDUCTOR|TRACK|PLATFORM", "___ car|BOX|RENTAL|GETAWAY|SPORTS"],
-  ["Signs of fall|RAKE|SCARECROW|PUMPKINS|CORN MAZE", "Garden tools|PRUNERS|SPADE|TROWEL|SHOVEL", "In a garden|WATERING CAN|TRELLIS|GNOME|FLOWER BED", "Hidden drinks|TEAR|CHOCOLATE|PALE|STEAM"],
+  ["Picnic things|COOLER|ANTS|WATERMELON|POTATO SALAD", "Camping gear|FLASHLIGHT|TENT|SLEEPING BAG|CANTEEN", "Bottoms|SWEATPANTS|LEGGINGS|SHORTS|KILT", "Silent W|ANSWER|WRINKLE|WRIST|WRONG"],
   ["Bag|TOTE|SATCHEL|DUFFEL|SACK", "Board games|MONOPOLY|RISK|SORRY|CHESS", "___bag|AIR|PUNCHING|SAND|SLEEPING", "Start with a day's short name|WEDGE|SUNKEN|THUNDER|MONKEY"],
   ["Make wet|SPLASH|HOSE|SOAK|SPRINKLE", "Firefighter things|HELMET|SIREN|RED TRUCK|LADDER", "Knight things|LANCE|QUEST|SHIELD|SQUIRE", "___ screen|SMOKE|COMPUTER|GREEN|SILVER"],
   ["Eat quickly|SCARF|GULP|BOLT|GOBBLE", "Magic show|RABBIT|WAND|TOP HAT|CARDS", "In \"The Three Little Pigs\"|WOLF|CHIMNEY|BRICKS|HOUSE", "___fire|MISS|BON|CAMP|SAP"],
@@ -534,7 +534,7 @@ const DAILY = [
   ["In a lunch box|THERMOS|ICE PACK|NAPKIN|SANDWICH", "Things to drink from|MUG|CUP|GLASS|STRAW", "___ hat|PARTY|MAGIC|SANTA|HARD", "Hidden family|SKEDADDLE|OASIS|LESSON|BROCCOLI"],
   ["Lie|STORY|FABLE|YARN|FIB", "Things to read|POEM|NOVEL|TEXTBOOK|SHORT STORY", "Things you write|CHECK|LETTER|ESSAY|SONG", "Gems that are also names|RUBY|CRYSTAL|JASPER|GARNET"],
   ["Important|KEY|MAJOR|WEIGHTY|MAIN", "Things made of metal|SAFETY PIN|NAIL|COIN|TROPHY", "Military ranks|PRIVATE|ADMIRAL|COLONEL|SERGEANT", "___ street|SESAME|SIDE|MAPLE|ELM"],
-  ["Winter sports|SKIING|HOCKEY|CURLING|BIATHLON", "Olympic sports|CYCLING|JUDO|FENCING|WRESTLING", "On a fish|SCALE|BARBEL|LATERAL LINE|SWIM BLADDER", "Hidden sports|TROWEL|DELUGE|SKIN|APOLOGY"],
+  ["Things with buttons|SHIRT|COAT|ELEVATOR|SNOWMAN", "Things you ride|WAVE|SKATEBOARD|SURFBOARD|CAMEL", "Things you wear|HAT|GLASSES|SEAT BELT|PERFUME", "___ band|GARAGE|WEDDING|BOY|WRIST"],
   ["Female animals|EWE|COW|HEN|LIONESS", "In \"Hey Diddle Diddle\"|SPORT|DISH|MOON|LITTLE DOG", "___coat|OVER|WINTER|PETTI|WAIST", "Sound like letters|WHY|SEA|QUEUE|BEE"],
   ["3-D shapes|CONE|PRISM|PYRAMID|TORUS", "Singing voices|TENOR|BASS|BARITONE|FALSETTO", "On the road|CROSSWALK|POTHOLE|TOLLBOOTH|SPEED BUMP", "___ drum|EAR|STEEL|SNARE|OIL"],
   ["Things with wings|HOSPITAL|PEGASUS|ANGEL|FAIRY", "Buildings|SCHOOL|FACTORY|LIBRARY|SKYSCRAPER", "___ day|PAY|FIELD|LABOR|HOLI", "Months and seasons that are also names|SUMMER|MAY|AUTUMN|AUGUST"],
@@ -564,11 +564,11 @@ const DAILY = [
   ["Famous person|CELEBRITY|ICON|A-LISTER|HOUSEHOLD NAME", "Map words|KEY|SCALE|LEGEND|COMPASS ROSE", "Doctor things|X-RAY|WHITE COAT|BANDAGE|CLIPBOARD", "___ card|BUSINESS|WILD|TRADING|BASEBALL"],
   ["Cookies|SUGAR|MACAROON|OATMEAL|GINGERSNAP", "Breakfast|CEREAL|PANCAKE|BAGEL|TOAST", "___box|CHATTER|JUICE|MUSIC|JEWELRY", "Foods that are also slang for people|SMART COOKIE|BAD APPLE|CHICKEN|BIG CHEESE"],
   ["Angry|CROSS|LIVID|MAD|FUMING", "Grumpy|MOODY|SURLY|TESTY|SNAPPY", "Bones|RIB|STERNUM|HUMERUS|SKULL", "___ eye|HAWK|MIND'S|RED|CAT'S"],
-  ["Things you ride|CAMEL|SURFBOARD|WAVE|SKATEBOARD", "In a desert|SCORPION|OASIS|MIRAGE|SAND DUNE", "Biting or stinging bugs|HORNET|FLEA|BEDBUG|MOSQUITO", "Hidden instruments|EMBELLISH|THORNY|VIOLET|SHARPEN"],
+  ["Garden tools|SHOVEL|RAKE|HOE|TROWEL", "In a garden|WATERING CAN|GNOME|FLOWER BED|TRELLIS", "Signs of fall|SCARECROW|PUMPKINS|ACORNS|HAYRIDE", "Hidden drinks|INSTEAD|WATERMELON|TEACHER|TEAR"],
   ["Extra|SPARE|MORE|BONUS|ADDITIONAL", "Bowling words|TURKEY|LANE|STRIKE|GUTTER", "Things you change|CLOTHES|CHANNEL|TIRE|DIAPER", "___ sandwich|REUBEN|HERO|OPEN-FACED|CLUB"],
   ["Swim strokes|BACK|SIDE|MEDLEY|BUTTERFLY", "Directions|DOWN|UP|STRAIGHT|EAST", "Things you crack|SMILE|SAFE|WALNUT|WHIP", "___ road|ABBEY|OFF|YELLOW BRICK|SILK"],
   ["Fairy tale people|KING|QUEEN|WITCH|GIANT", "In \"The Wizard of Oz\"|TORNADO|TOTO|RUBY SLIPPERS|LION", "Playing cards|DEUCE|ACE|TEN|SEVEN", "___fish|BLOW|SAW|ANGEL|PARROT"],
-  ["School work|REPORT|QUIZ|TEST|ESSAY", "Numbers in Spanish|DOS|CUATRO|UNO|CINCO", "Card games|SOLITAIRE|GO FISH|CRAZY EIGHTS|OLD MAID", "Start with a do-re-mi note|FABLE|LADDER|MIRROR|DONUT"],
+  ["Things with branches|LIBRARY|ANTLERS|FAMILY TREE|BANK", "At school|GYM|WHITEBOARD|RECESS|CAFETERIA", "School subjects|READING|SCIENCE|HISTORY|SPELLING", "___ glasses|SAFETY|EYE|FIELD|DRINKING"],
   ["Fast|SWIFT|RAPID|BRISK|SPEEDY", "Parts of a book|PAGE|PREFACE|CHAPTER|SPINE", "Things you flip|SWITCH|BURGER|COIN|BOTTLE", "Silent W|ANSWER|WRINKLE|WRECK|WRIST"],
   ["Protect|PRESERVE|DEFEND|GUARD|SECURE", "Hide|VEIL|COVER|CLOAK|CONCEAL", "Wedding things|FIRST DANCE|BRIDESMAID|VOWS|BOUQUET", "Hidden trees|FIGURE|SPLASH|HELMET|SQUASH"],
   ["Chef things|TOQUE|SPATULA|RECIPE|APRON", "On the dinner table|GLASS|SPOON|KNIFE|PLATE", "Building materials|WOOD|STONE|CONCRETE|BRICK", "___wind|SECOND|WHIRL|SOLAR|NORTH"],
@@ -585,7 +585,7 @@ const DAILY = [
   ["Ways to say no|NO WAY|NOPE|NAH|NEVER", "\"Wow!\"|GEE|GOODNESS|GOSH|YOWZA", "Doughnuts|FROSTED|OLD-FASHIONED|CRULLER|POWDERED", "Hidden boys' names|CUSTOMER|BOTTOM|MARKET|HIJACK"],
   ["Circus acts|STILTS|TRAPEZE|LION TAMER|RINGMASTER", "Tall things|SKYSCRAPER|BASKETBALL PLAYER|MOUNTAIN|REDWOOD", "Woodwinds|SAXOPHONE|RECORDER|OBOE|PANPIPE", "Hidden wild animals|GRAPE|STALLION|MILLION|BEARD"],
   ["\"Hooray!\"|WOO-HOO|YIPPEE|WAHOO|BRAVO", "Cats|SIAMESE|SPHYNX|PERSIAN|CALICO", "Famous painters|O'KEEFFE|PICASSO|VAN GOGH|DA VINCI", "Contain double letters twice|RACCOON|ADDRESS|BOOKKEEPER|TOFFEE"],
-  ["National parks|GRAND CANYON|YOSEMITE|EVERGLADES|ACADIA", "Things with teeth|SHARK|JACK-O'-LANTERN|RAKE|COMB", "Sea creatures|DOLPHIN|JELLYFISH|SQUID|SEA URCHIN", "Hidden ways to say hello or goodbye|YOGURT|THEY|HIKER|YODEL"],
+  ["Slang for money|CABBAGE|BUCKS|MOOLAH|CLAMS", "Cheese|FETA|CHEDDAR|PROVOLONE|PARMESAN", "Salad ingredients|LETTUCE|TOMATO|RADISH|CUCUMBER", "___ leaf|FALL|TURN OVER A NEW|OVER|MAPLE"],
   ["Bag|KNAPSACK|POUCH|BACKPACK|PURSE", "School supplies|PENCIL|GLUE|RULER|NOTEBOOK", "Sharp things|KNIFE|CLAW|RAZOR|THORN", "Silent first letter|HOUR|KNIGHT|PSALM|GNOME"],
   ["Complain|WHINE|BEEF|FUSS|MOAN", "Worry|BROOD|OBSESS|SWEAT|AGONIZE", "Dog sounds|YIP|GROWL|WOOF|BOW-WOW", "Made only of music-note letters|BEAD|FEED|BADGE|BAGGAGE"],
   ["Cheap|FRUGAL|MISERLY|ECONOMICAL|CHINTZY", "Things that are white|COTTON|CLOUD|MILK|PING-PONG BALL", "Fabrics|LEATHER|WOOL|VELVET|DENIM", "___ belt|FAN|YELLOW|SEAT|ASTEROID"],
@@ -642,7 +642,7 @@ const DAILY = [
   ["Science tools|GOGGLES|PETRI DISH|TELESCOPE|MAGNET", "At a pool|CHLORINE|DIVING BOARD|LANE LINE|FLOATIE", "Long things|NOODLE|ROPE|LIMO|FREIGHT TRAIN", "Hidden kitchen items|SLIDE|RADISH|PANTHER|JAPAN"],
   ["Couch|SOFA|FUTON|DAYBED|DIVAN", "School work|HOMEWORK|BOOK REPORT|PROJECT|WORKSHEET", "Famous composers|HANDEL|CHOPIN|BRAHMS|BACH", "___ bed|TEST|DAY|KING-SIZE|RIVER"],
   ["Heaps|SCADS|OODLES|LOADS|PLENTY", "Australian animals|KANGAROO|WALLABY|EMU|WOMBAT", "Things that bounce|POGO STICK|BAD CHECK|SPRING|CASTLE", "___flower|CAULI|SAF|MAY|STATE"],
-  ["Things with holes|COLANDER|SOCK|BAGEL|SWISS CHEESE", "Bread|PITA|SOURDOUGH|BRIOCHE|FOCACCIA", "Footwear|FLIP-FLOP|BOOT|SLIPPER|CLOG", "Hidden drinks|TEAR|FEMALE|STEAK|PALE"],
+  ["In a desert|CACTUS|SCORPION|MIRAGE|TUMBLEWEED", "Biting or stinging bugs|FLEA|BEDBUG|HORNET|MOSQUITO", "Things that are green|FROG|LEPRECHAUN|GRASS|BROCCOLI", "___ jump|BROAD|SHOW|LONG|PARACHUTE"],
   ["Santa's things|SLEIGH|SACK|BOOTS|BELT", "Reindeer|DASHER|COMET|CUPID|VIXEN", "In space|METEOR|PLANET|STAR|GALAXY", "Hiding EVE|SEVEN|FEVER|NEVER|LEVEL"],
   ["On the Christmas tree|STAR|TINSEL|LIGHTS|ANGEL", "Under the Christmas tree|PRESENTS|TREE SKIRT|TRAIN SET|PINE NEEDLES", "Candy ___|CANE|CORN|BAR|APPLE", "Gifts in a 12-day song|PARTRIDGE|TURTLE DOVES|FRENCH HENS|GOLD RINGS"],
   ["Container|CRATE|CASE|CARTON|JAR", "Detective things|NOTEBOOK|SUSPECT|WITNESS|CLUE", "Things with pages|MAGAZINE|NEWSPAPER|ATLAS|CALENDAR", "Hidden pets|VACATION|EDUCATE|LOCATE|STRATEGY"],
@@ -662,6 +662,40 @@ const today = () => STARTERS.length + dayOf(new Date());           // today's pl
 const isOpen = i => i >= 0 && i < PUZZLES.length && (i < STARTERS.length || i <= today());
 const dateOf = i => new Date(FIRST_DAY.getFullYear(), FIRST_DAY.getMonth(), FIRST_DAY.getDate() + i - STARTERS.length);
 const nameOf = i => i < STARTERS.length ? `Starter ${i + 1}` : dateOf(i).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+// What is hidden in each hidden-word group. A finished group underlines it, so the answer makes sense.
+// Names that begin with "Start" or "End" are looked for only there. A group that hides words needs a line here.
+const HIDDEN = {
+  'Hidden pets': 'CAT DOG FISH RAT HEN', 'Hidden bugs': 'ANT BEE FLY MOTH GNAT TICK FLEA', 'Start with a bug': 'ANT BEE MOTH FLY TICK',
+  'Hidden farm animals': 'COW PIG HEN GOAT RAM EWE', 'Start with farm animals': 'COW PIG HEN RAM GOAT EWE',
+  'Hidden birds': 'OWL HEN CROW WREN EMU HAWK EAGLE KITE', 'Hidden wild animals': 'BEAR APE LION RAT BAT ELK YAK FOX',
+  'Hidden body parts': 'ARM LEG CHIN HIP LIP EAR TOE SHIN HAND RIB', 'Start with a body part': 'CHIN LEG ARM HAND EAR TOE LIP HIP SHIN RIB',
+  'End with a body part': 'ARM LEG CHIN HIP LIP EAR TOE SHIN HAND NOSE RIB HAIR', 'Hidden numbers': 'ONE TWO TEN EIGHT NINE SIX',
+  'End with a number': 'ONE TEN EIGHT NINE', 'Hidden colors': 'RED TAN PINK GOLD BLUE GRAY TEAL ROSE LIME GREEN',
+  'Start with a color': 'RED TAN TEAL LIME ROSE GOLD PINK GRAY BLUE', 'End with a color': 'RED TAN TEAL GOLD ROSE LIME',
+  'Hidden metals': 'TIN IRON GOLD LEAD ZINC STEEL', 'Hidden drinks': 'TEA COLA JUICE MILK ALE WATER COCOA',
+  'Hidden vehicles': 'CAR BUS VAN CAB TRAM JET BIKE', 'Start with a vehicle': 'CAR BUS VAN CAB TAXI JET',
+  'Hidden kitchen items': 'PAN POT CUP FORK MUG LID OVEN DISH BOWL', 'Hidden clothes': 'HAT TIE CAP SHOE BELT VEST SOCK COAT',
+  'Hidden foods': 'HAM PIE EGG BUN CORN RICE PEA JAM NUT YAM', 'Start with a food': 'HAM PIE EGG BUN CORN PEA JAM NUT FIG YAM',
+  'Hidden trees': 'OAK ASH ELM FIR PINE PALM FIG', 'Hidden weather': 'RAIN HAIL SNOW WIND FOG SUN HEAT ICE',
+  'Hidden family': 'MOM DAD SON AUNT SIS BRO POP', "Start with a boy's nickname": 'DAN PAT TIM SAM TED BEN ROB KEN',
+  "Hidden boys' names": 'TED DAN TOM JACK ERIC ROB NED MARK LUKE IAN', "Hidden girls' names": 'ANNA EVE AMY ROSE MAY ELLA KATE JOY SUE ADA TINA',
+  'Hidden space things': 'SUN MOON STAR MARS COMET EARTH', 'Hidden tools': 'SAW AXE HOE RAKE NAIL FILE PLANE DRILL PICK',
+  'Hidden royalty': 'KING QUEEN EARL DUKE COUNT LORD PRINCE', 'End with a chess piece': 'PAWN ROOK KING BISHOP QUEEN KNIGHT',
+  'Hidden instruments': 'DRUM HARP HORN LUTE FLUTE VIOL BELL BASS ORGAN GONG TUBA', "Start with a month's short name": 'JAN FEB MAR APR JUL AUG SEP OCT NOV DEC',
+  "Start with a day's short name": 'MON TUE WED THU FRI SAT SUN', 'Hidden buildings and rooms': 'BARN INN HUT SHED TENT DEN HALL CAVE SHACK LOFT DORM',
+  'Hidden money': 'CENT DIME PENNY EURO YEN BUCK WON BILL CASH', 'Start with a dog command': 'SIT STAY COME HEEL SPEAK BEG ROLL FETCH DOWN',
+  'Start with a kind of bread or grain': 'RYE PITA BUN ROLL OAT CORN BRAN RICE NAAN', 'Hidden ways to say hello or goodbye': 'HI HEY YO CIAO BYE HOLA SUP',
+  'Hiding number ONE': 'ONE', 'Hiding EVE': 'EVE', 'Start with PI': 'PI',
+};
+function hiddenIn(name, word) { // where the hidden word is: [first letter, how many letters], or null
+  if (name.startsWith('Take away the first letter')) return [1, word.length - 1];
+  let best = null;
+  for (const h of (HIDDEN[name] || '').split(' ').filter(Boolean)) {
+    const at = name.startsWith('Start') ? (word.startsWith(h) ? 0 : -1) : name.startsWith('End') ? (word.endsWith(h) ? word.length - h.length : -1) : word.indexOf(h);
+    if (at >= 0 && (!best || h.length > best[1])) best = [at, h.length];
+  }
+  return best;
+}
 // Puzzles with a party when they are solved: { puzzle number counting from 0: what the party says }.
 const PARTIES = { 12: 'Christmas puzzle win!' };
 // Returns what is wrong with a puzzle, or '' when it is fine. Used by the test hook.
@@ -1044,7 +1078,8 @@ const UI = {
 
   bar(g, pop) { // a finished group: its name, its words, and 1 to 4 dots for how tricky it was
     const [name, ...words] = Game.groups[g];
-    return `<div class="group c${g} ${pop ? 'pop' : ''}"><b>${esc(name)}</b><small>${esc(words.join(', '))}</small><small class="pips" aria-hidden="true">${'&#9679;'.repeat(g + 1)}${'&#9675;'.repeat(3 - g)}</small></div>`;
+    const mark = w => { const h = hiddenIn(name, w); return h ? `${esc(w.slice(0, h[0]))}<u>${esc(w.slice(h[0], h[0] + h[1]))}</u>${esc(w.slice(h[0] + h[1]))}` : esc(w); };
+    return `<div class="group c${g} ${pop ? 'pop' : ''}"><b>${esc(name)}</b><small>${words.map(mark).join(', ')}</small><small class="pips" aria-hidden="true">${'&#9679;'.repeat(g + 1)}${'&#9675;'.repeat(3 - g)}</small></div>`;
   },
 
   // --- the board: rebuilt only when the tiles move, re-marked when the picks change ---

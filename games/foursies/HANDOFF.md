@@ -26,6 +26,7 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 - 2026-12-24: add a themed puzzle that first shows at midnight US Eastern on 2026-12-25.
 - 2026-12-24 (second build): mix the group styles in the themed puzzle (categories, fill in the blank, wordplay). When it is solved, show a spinning chess piece decorated like a Christmas tree and "Christmas puzzle win!", then the normal finished-puzzle screen.
 - 2026-12-26: puzzles through the end of 2027, in the style of the newspaper puzzle but never copied from it.
+- 2026-12-29: after a too-obscure puzzle (HI inside WHISPER): show the hidden word on finished groups, and stop hiding two-letter words.
 
 ## Decisions
 
@@ -33,8 +34,10 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 | --- | --- |
 | Own name, colors and puzzles | The rules of a game are free to use, but the newspaper's puzzles, name and look are its own work, and this site is public. Every puzzle here was written for this game. |
 | One new puzzle a day, opening at midnight on the player's own clock | Same rhythm as the original. Missed days stay playable under Past puzzles. |
-| Every daily puzzle has one solution, checked by a solver, and was read by the builder | `groups.txt` lists extra words that also fit each group, so overlaps are traps and not mistakes. 361 of the 371 have a word that fits two groups. |
+| Every daily puzzle has one solution, checked by a solver, and was read by the builder | `groups.txt` lists extra words that also fit each group, so overlaps are traps and not mistakes. 356 of the 371 have a word that fits two groups. |
 | Groups come back after at least 60 days with different words; words after at least 12 days | Keeps a year of puzzles fresh. |
+| Hidden words have at least 3 letters, and finished groups underline them | Short words turn up inside long ones by accident, so they feel unfair. Upcoming puzzles that broke this were replaced. |
+| Days up to tomorrow are locked in `make_puzzles.py` | A puzzle someone has played never changes. |
 | Losing shows the answers | Same as the original. |
 | Results screen shows all four finished groups | The solved puzzle is the point of the game. |
 | The party runs 9 seconds, and any tap or Enter skips it | It must always lead to the finished puzzle. |
@@ -57,7 +60,8 @@ Live: https://offset0x01.github.io/Funfactory/games/foursies/
 
 - **Fix or change a daily puzzle:** edit `tools/daily.txt`, then run `python3 games/foursies/tools/make_puzzles.py --keep --write`. It stops if a puzzle has a problem.
 - **Someone finds a second solution:** add the missing word after the `|` of that group in `tools/groups.txt`, then run `make_puzzles.py --fix --write`. Only the puzzles with a problem are replaced.
-- **More days (2028):** move `LAST` in `make_puzzles.py`, add groups to `groups.txt`, and run `--fix --write` (missing days count as problems). Never run plain `--write` now that people have played: it rebuilds every day.
+- **New hidden-word group:** add its name and hidden words to `HIDDEN` in `index.html` too, so they get underlined. The test catches a missing one.
+- **More days (2028):** move `LAST` in `make_puzzles.py`, add groups to `groups.txt`, and run `--fix --write` (missing days count as problems). Plain `--write` rebuilds every day after tomorrow, so `--fix` is nearly always the better choice.
 - **Never reorder puzzles:** solved marks are saved by place in the list.
 - **The words can be read in the page's code**, so a future puzzle is a surprise, not a secret.
 - **Party when a puzzle is solved:** add it to `PARTIES` with the words to show. The spinning king is `KING` (its outline), `BAUBLES` and `drawParty()`. With "reduce motion" on, it holds still.
@@ -83,6 +87,7 @@ python3 test-harness/harness/run_tests.py all games/foursies/index.html
 | 2026-12-24 | First version: 13 puzzles, one opening on a date, tests | about 20 minutes | about 45 minutes (mostly tests that checked the board before it had redrawn, and one stalled upload) |
 | 2026-12-24 | Themed puzzle reworked; spinning Christmas king party. Saved bot run still wins. | about 20 minutes | about 10 minutes |
 | 2026-12-26 | 371 daily puzzles, builder and checker, calendar of past puzzles. | about 45 minutes | about 26 minutes |
+| 2026-12-29 | Hidden words underlined; 14 upcoming puzzles replaced; played days locked. | about 15 minutes | about 5 minutes |
 
 ## Sources and credits
 

@@ -65,6 +65,15 @@ with GameSession(str(GAME)) as g:
     check(js("puzzleProblem([['A','1','2','3','4'],['B','1','6','7','8'],['C','9','10','11','12'],['D','13','14','15','16']])") != "", "a repeated word is caught")
     check(js("puzzleProblem([['A','1','2','3']])") != "", "a puzzle with missing words is caught")
 
+    # ---------- hidden words ----------
+    lost = js('''() => PUZZLES.flat().filter(g => /^(Hidden|Hiding|Start with|End with|Take away)/.test(g[0]))
+      .flatMap(([name, ...words]) => words.filter(w => !hiddenIn(name, w)).map(w => name + ': ' + w))''')
+    check(not lost, f"every word in a hidden-word group has something to underline {lost[:4]}")
+    short = js('''() => PUZZLES.slice(STARTERS.length + 5).flat().filter(g => g[0] !== 'Start with PI')
+      .flatMap(([name, ...words]) => words.filter(w => (hiddenIn(name, w) || [0, 3])[1] < 3))''')
+    check(not short, f"no upcoming puzzle hides a two-letter word {short[:4]}")
+    check(js("hiddenIn('Hidden pets', 'SCATTER').join() + ' ' + hiddenIn('End with a chess piece', 'BROOK').join()") == "1,3 1,4", "the right letters are found")
+
     # ---------- one puzzle a day ----------
     # Set only the page's clock, then look at the title screen.
     def title_at(when):
@@ -105,6 +114,7 @@ with GameSession(str(GAME)) as g:
     pg.wait_for_timeout(500)
     check(pg.locator("#view").screenshot() != first, "the king spins")
     pg.wait_for_selector("#scrEnd:not([hidden])", timeout=20000)
+    check(js("[...document.querySelectorAll('#endBoard .c3 u')].map(u => u.textContent).join()") == "PAWN,ROOK,KING,BISHOP", "the finished puzzle underlines the hidden words")
     check("END WITH A CHESS PIECE" in pg.inner_text("#endBoard").upper() and pg.is_hidden("#scrParty"), "the party ends by itself and shows the finished puzzle")
     pg.screenshot(path=str(SHOTS / "dated-end.png"))
     pg.click("#btnMenu")
